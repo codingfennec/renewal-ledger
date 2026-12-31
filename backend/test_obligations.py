@@ -67,7 +67,8 @@ class ObligationCRUD(unittest.TestCase):
         res = self.client.patch(f"/api/obligations/{created['id']}", json={"lead_days": 60})
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json()["lead_days"], 60)
-        res = self.client.patch(f"/api/obligations/{created['id']}", json={"status": "blocked"})
+        res = self.client.patch(f"/api/obligations/{created['id']}",
+                                json={"status": "blocked", "reason": "alarm sensor failed"})
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json()["status"], "blocked")
         events = self.client.get(f"/api/obligations/{created['id']}/events").json()
