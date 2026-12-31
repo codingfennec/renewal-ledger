@@ -1,0 +1,41 @@
+# Design Language — Renewal Ledger
+
+## Domain & tone
+Renewal Ledger tracks obligations that expire: licenses, insurance, contracts, permits, memberships. The audience is pragmatic — household managers and small-business operators who fear *lapsed coverage* more than ugly pixels. Tone: **calm, precise, ledger-like**. Never alarming; deadlines read as facts, escalations as nudges. Microcopy favors verbs of custody: "renew", "close with evidence", "defer until".
+
+## Palette (domain-tailored)
+Ink-and-vellum base with a "ledger green" accent and amber/red escalation tiers matching T-60/T-30/T-7/overdue bands.
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `--paper` | `#F6F3EC` | App background (warm vellum) |
+| `--surface` | `#FFFFFF` | Cards, table rows |
+| `--ink` | `#1E2A26` | Primary text, headers |
+| `--ink-soft` | `#5C6B64` | Secondary text, labels |
+| `--ledger` | `#1F6F54` | Primary accent, buttons, links (ledger green) |
+| `--ledger-soft` | `#E3EFE9` | Accent tint backgrounds |
+| `--tier-60` | `#2E7D46` | T-60 notice band |
+| `--tier-30` | `#B08A00` | T-30 notice band (amber) |
+| `--tier-7` | `#C25E00` | T-7 notice band (orange) |
+| `--overdue` | `#B3261E` | Overdue / blocked (red) |
+| `--line` | `#DDD6C8` | Hairline borders, dividers |
+
+Dark surfaces are avoided; the ledger metaphor is light paper with confident green ink.
+
+## Type pairing
+- **Display/headers: `Fraunces`** (serif, opsz axis) — bookkeeping gravitas for the wordmark, page titles, obligation names.
+- **Body/UI: `Inter`** — dense tables, form controls, badges.
+- **Numerals: tabular-figures everywhere** (dates, money, countdowns) — a ledger must align columns.
+- Scale: 28/20/16 body; labels 13 uppercase-tracked.
+
+## Layout archetype
+**Ledger grid**: fixed top bar (wordmark + space switcher + user menu) over a two-column workspace — left rail = filters/streams (status, tier), main column = dense list/table of obligations with inline countdown badges; detail opens as a right-hand drawer (desktop) or full-screen sheet (mobile). Cards are hairline-bordered, 8px radius, never heavy shadows.
+
+## Responsive rules
+- Desktop 1280px+: rail + table + drawer.
+- 390px: single column, rail collapses into a filter bar, all touch targets ≥ 44px, zero horizontal overflow.
+
+## Stack conventions
+- Backend: FastAPI + plain `sqlite3`, hand-rolled reversible migrations (`backend/migrations/`).
+- Frontend: React 18 + Vite, no UI framework — CSS custom properties from this file (`frontend/src/styles.css`).
+- Everything binds `0.0.0.0`; SPA proxies `/api` to the backend in dev.

@@ -1,8 +1,5 @@
-worktrees/
 node_modules/
 dist/
 .venv/
+*.db
 __pycache__/
-*.log
-data/
-.env

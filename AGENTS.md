@@ -1,0 +1,23 @@
+# AGENTS.md — Renewal Ledger workspace
+
+## Stack
+- Backend: Python FastAPI (`backend/main.py`), plain `sqlite3` via `backend/db.py`. Venv at `backend/.venv`.
+- Frontend: React 18 + Vite (`frontend/`), CSS custom properties in `frontend/src/styles.css` per `DESIGN.md`.
+- Migrations: numbered `backend/migrations/NNN_name.{up,down}.sql`, reversible, tracked in `schema_migrations`.
+- `start.sh` binds both servers to `0.0.0.0`; `$PORT` = SPA, `$BACKEND_PORT` = API (default 8200). SPA proxies `/api`.
+
+## Module map
+| Path | Purpose |
+| --- | --- |
+| `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations, admin migrate/rollback |
+| `backend/db.py` | Connection + migration runner (up/rollback) |
+| `backend/migrations/` | 001_init (spaces + obligations + demo seed) |
+| `frontend/src/App.jsx` | Dashboard: health panel + obligations table |
+| `frontend/src/styles.css` | Design tokens & layout |
+| `smoke_test.py` | Boots both servers, asserts health JSON + SPA + proxy |
+
+## Conventions
+- Design language lives in `DESIGN.md` — keep palette/type/layout consistent.
+- New features: add migration (with down), route in `main.py`, component in `frontend/src/`, keep files ~200–350 lines.
+- Every bug found during CHECK gets a regression test.
+- Run `bash smoke_test.py` and `frontend` build before declaring done; mobile 390px must have zero horizontal overflow, ≥44px touch targets.

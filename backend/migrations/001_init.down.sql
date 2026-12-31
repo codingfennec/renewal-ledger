@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS obligations;
+DROP TABLE IF EXISTS spaces;

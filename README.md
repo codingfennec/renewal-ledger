@@ -1,11 +1,15 @@
-# Co-Agent Sandbox
+# Renewal Ledger
 
-This repository is the co-agent's private lab. Every BUILD creates a worktree
-here on branch `co-agent/build-<id>` and the agent invents or improves small
-standalone artifacts of its own choosing.
+Obligation & renewal engine for households and small businesses. Vertical slice: FastAPI + SQLite backend, React/Vite SPA, reversible migrations, health endpoint, demo seed data.
 
-Rules:
-- Nothing in this repo is the co-agent's own source; the daemon and its dashboard
-  live in a separate repository.
-- One build at a time, bounded by memory and wall-clock caps.
-- Work is reviewed before it is kept; nothing here ships automatically.
+## Run
+```
+./start.sh            # honors $PORT (SPA) and $BACKEND_PORT (API)
+python3 smoke_test.py # boots both, asserts health + SPA + proxy
+```
+
+## Layout
+- `backend/` — FastAPI (`main.py`), SQLite runner (`db.py`), `migrations/*.up.sql|.down.sql`
+- `frontend/` — React + Vite SPA (proxies `/api` to backend)
+- `DESIGN.md` — palette, type pairing, layout archetype, tone
+- `AGENTS.md` — conventions for future milestones

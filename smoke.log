@@ -1,0 +1,26 @@
+
+> renewal-ledger-web@0.1.0 dev
+> vite --host 0.0.0.0 --port 5197
+
+
+  VITE v5.4.21  ready in 147 ms
+
+  ➜  Local:   http://localhost:5197/
+  ➜  Network: http://192.168.1.243:5197/
+  ➜  Network: http://100.91.129.27:5197/
+  ➜  Network: http://172.17.0.1:5197/
+  ➜  Network: http://10.42.0.0:5197/
+  ➜  Network: http://10.42.0.1:5197/
+INFO:     Started server process [1150809]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8297 (Press CTRL+C to quit)
+[renewal-ledger] applied migrations: ['001_init.up.sql']
+INFO:     127.0.0.1:54674 - "GET /api/obligations HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54672 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54678 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54690 - "GET /api/obligations HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1150809]
