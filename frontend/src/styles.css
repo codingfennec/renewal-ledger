@@ -226,3 +226,123 @@ table.ledger td {
 }
 
 .date-list li { padding: 2px 0; }
+
+/* Card headings */
+.card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.card-note { margin: 4px 0 0; font-size: 14px; }
+
+/* Escalation ladder */
+.ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.rung {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--surface);
+}
+
+.rung-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rung-key {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.rung-count {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rung-action { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+.tier-overdue { border-left-color: var(--overdue); }
+.tier-overdue .rung-key, .tier-overdue .rung-count { color: var(--overdue); }
+.tier-7 { border-left-color: var(--tier-7); }
+.tier-7 .rung-key, .tier-7 .rung-count { color: var(--tier-7); }
+.tier-30 { border-left-color: var(--tier-30); }
+.tier-30 .rung-key, .tier-30 .rung-count { color: var(--tier-30); }
+.tier-60 { border-left-color: var(--tier-60); }
+.tier-scheduled { border-left-color: var(--ledger); }
+.tier-scheduled .rung-key, .tier-scheduled .rung-count { color: var(--ledger); }
+
+/* Notice board */
+.notice-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+
+.notice {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--surface);
+}
+
+.notice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.notice-title { font-weight: 600; }
+
+.badge {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.notice .badge { color: var(--ledger); }
+.notice.tier-overdue .badge { color: var(--overdue); }
+.notice.tier-7 .badge { color: var(--tier-7); }
+.notice.tier-30 .badge { color: var(--tier-30); }
+.notice.tier-60 .badge { color: var(--tier-60); }
+
+.notice-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  margin: 10px 0 0;
+}
+
+.notice-meta dt {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.notice-meta dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.notice-action { margin: 10px 0 0; font-size: 14px; color: var(--ink-soft); }
+
+@media (max-width: 480px) {
+  .ladder { grid-template-columns: 1fr; }
+  .notice-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .badge { min-height: 28px; display: inline-flex; align-items: center; }
+}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { NoticeBoard, NoticeLadder } from "./NoticeBoard.jsx";
 
 function HealthPanel() {
   const [state, setState] = useState({ loading: true });
@@ -48,51 +49,6 @@ function HealthPanel() {
         </div>
       </div>
     </>
-  );
-}
-
-function Obligations() {
-  const [state, setState] = useState({ loading: true });
-
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/obligations")
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      })
-      .then((rows) => alive && setState({ loading: false, rows }))
-      .catch((err) => alive && setState({ loading: false, error: String(err) }));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  if (state.loading) return <p className="muted">Loading obligations…</p>;
-  if (state.error) return <div className="error-box">Could not load obligations: {state.error}</div>;
-  if (!state.rows.length) return <p className="muted">No obligations yet.</p>;
-
-  return (
-    <table className="ledger">
-      <thead>
-        <tr>
-          <th>Obligation</th>
-          <th>Kind</th>
-          <th>Due</th>
-          <th>Lead</th>
-        </tr>
-      </thead>
-      <tbody>
-        {state.rows.map((o) => (
-          <tr key={o.id}>
-            <td>{o.title}</td>
-            <td>{o.kind}</td>
-            <td>{o.due_date}</td>
-            <td>{o.lead_days} days</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 
@@ -174,10 +130,19 @@ export default function App() {
           <HealthPanel />
         </section>
         <section className="card" style={{ marginTop: 16 }}>
-          <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: 20 }}>
-            Upcoming obligations
-          </h2>
-          <Obligations />
+          <h2 className="card-title">Escalation ladder</h2>
+          <p className="muted card-note">
+            Tier counts across every obligation, most urgent first.
+          </p>
+          <NoticeLadder />
+        </section>
+        <section className="card" style={{ marginTop: 16 }}>
+          <h2 className="card-title">Notice windows</h2>
+          <p className="muted card-note">
+            Each obligation shows its due date, the notice deadline derived from its
+            lead time, and the tier it is currently in.
+          </p>
+          <NoticeBoard />
         </section>
         <section className="card" style={{ marginTop: 16 }}>
           <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: 20 }}>

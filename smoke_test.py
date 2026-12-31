@@ -47,7 +47,15 @@ def main():
             assert "<div id=\"root\">" in html, "SPA not served"
         with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/health", timeout=10) as r:
             assert r.status == 200, "SPA proxy broken"
-        print("SMOKE OK: health JSON + SPA served + proxy works")
+        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/obligations", timeout=10) as r:
+            rows = json.loads(r.read())
+            assert rows and "notice_date" in rows[0] and "tier" in rows[0], rows[0]
+        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/notice/ladder", timeout=10) as r:
+            ladder = json.loads(r.read())
+            assert {t["key"] for t in ladder["tiers"]} == {
+                "overdue", "T-7", "T-30", "T-60", "scheduled",
+            }, ladder
+        print("SMOKE OK: health JSON + SPA served + proxy + notice fields")
         return 0
     finally:
         import signal as _s

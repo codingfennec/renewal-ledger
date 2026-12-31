@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from db import connect, migrate, rollback
+from notices import TIERS, evaluate
 from recurrence import RecurrenceError, upcoming
 
 DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "ledger.db"))
@@ -76,16 +77,32 @@ def recurrence_next(req: RecurrenceRequest):
     return {"rule": req.rule, "from_date": start.isoformat(), "dates": dates}
 
 
+def _holiday_set(conn) -> set[date]:
+    rows = conn.execute("SELECT day FROM holidays").fetchall()
+    return {date.fromisoformat(r["day"]) for r in rows}
+
+
+def _with_notice(row: dict, holidays: set, today: date) -> dict:
+    """Attach the computed notice window + escalation tier to an obligation row."""
+    out = dict(row)
+    due = date.fromisoformat(out["due_date"])
+    info = evaluate(due, out["lead_days"], out.get("notice_basis", "calendar"), holidays, today)
+    out.update(info)
+    return out
+
+
 @app.get("/api/obligations")
 def list_obligations(space_id: int | None = None):
     conn = app.state.conn
+    holidays = _holiday_set(conn)
+    today = date.today()
     if space_id is not None:
         rows = conn.execute(
             "SELECT * FROM obligations WHERE space_id = ? ORDER BY due_date", (space_id,)
         ).fetchall()
     else:
         rows = conn.execute("SELECT * FROM obligations ORDER BY due_date").fetchall()
-    return [dict(r) for r in rows]
+    return [_with_notice(r, holidays, today) for r in rows]
 
 
 @app.get("/api/parties")
@@ -131,7 +148,34 @@ def get_obligation(obligation_id: int):
     ).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="Obligation not found")
-    return dict(row)
+    return _with_notice(row, _holiday_set(app.state.conn), date.today())
+
+
+@app.get("/api/holidays")
+def list_holidays():
+    rows = app.state.conn.execute("SELECT * FROM holidays ORDER BY day").fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.get("/api/notice/ladder")
+def notice_ladder(space_id: int | None = None):
+    """Escalation ladder summary: how many obligations sit in each tier."""
+    conn = app.state.conn
+    holidays = _holiday_set(conn)
+    today = date.today()
+    rows = conn.execute("SELECT * FROM obligations").fetchall()
+    counts = {t["key"]: 0 for t in TIERS}
+    for r in rows:
+        if space_id is not None and r["space_id"] != space_id:
+            continue
+        counts[_with_notice(r, holidays, today)["tier"]] += 1
+    return {
+        "today": today.isoformat(),
+        "tiers": [
+            {"key": t["key"], "label": t["label"], "action": t["action"], "count": counts[t["key"]]}
+            for t in TIERS
+        ],
+    }
 
 
 @app.post("/api/admin/migrate", status_code=200)
