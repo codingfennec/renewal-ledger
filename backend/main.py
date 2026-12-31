@@ -86,10 +86,12 @@ def _holiday_set(conn) -> set[date]:
 
 def _with_notice(row: dict, holidays: set, today: date) -> dict:
     """Attach the computed notice window + escalation tier to an obligation row."""
+    from state import next_statuses
     out = dict(row)
     due = date.fromisoformat(out["due_date"])
     info = evaluate(due, out["lead_days"], out.get("notice_basis", "calendar"), holidays, today)
     out.update(info)
+    out["next_statuses"] = next_statuses(out["status"])
     return out
 
 

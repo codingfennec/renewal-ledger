@@ -14,10 +14,9 @@ from pydantic import BaseModel
 
 from notices import BASIS_OPTIONS, evaluate
 from recurrence import RecurrenceError, next_occurrence
+from state import LEGAL_TRANSITIONS, STATUSES, append_event, next_statuses, transition_error
 
 router = APIRouter(prefix="/api/obligations")
-
-STATUSES = ("draft", "active", "blocked", "deferred", "completed", "superseded")
 
 
 class ObligationIn(BaseModel):
@@ -47,6 +46,9 @@ class ObligationPatch(BaseModel):
     status: str | None = None
     due_date: str | None = None
     contract_id: int | None = None
+    actor: str = "api"
+    reason: str = ""
+    superseded_by_id: int | None = None
 
 
 def _validate_fields(data: dict, existing: dict | None) -> dict:
@@ -111,17 +113,28 @@ def _enrich(conn, row) -> dict:
     holidays = {date.fromisoformat(r["day"]) for r in conn.execute("SELECT day FROM holidays")}
     out.update(evaluate(date.fromisoformat(out["due_date"]), out["lead_days"],
                         out["notice_basis"], holidays, date.today()))
+    out["next_statuses"] = next_statuses(out["status"])
     return out
 
 
 def _log(conn, obligation_id: int, action: str, from_status, to_status: str,
           actor: str = "api", reason: str = "") -> None:
-    conn.execute(
-        "INSERT INTO obligation_events (obligation_id, action, from_status, to_status, actor, reason) "
-        "VALUES (?, ?, ?, ?, ?, ?)",
-        (obligation_id, action, from_status, to_status, actor, reason),
-    )
+    append_event(conn, obligation_id, action, from_status, to_status, actor, reason)
     conn.commit()
+
+
+def _validate_status_change(existing: dict, data: dict, body) -> None:
+    """Enforce the lifecycle state machine; raise 409 on illegal transitions."""
+    if "status" not in data or data["status"] == existing["status"]:
+        return
+    reason = transition_error(existing["status"], data["status"])
+    if reason:
+        raise HTTPException(status_code=409, detail=reason)
+    if not str(body.reason).strip():
+        raise HTTPException(
+            status_code=422,
+            detail="a non-empty reason is required for status transitions",
+        )
 
 
 @router.post("", status_code=201)
@@ -130,6 +143,11 @@ def create_obligation(body: ObligationIn):
     conn = app.state.conn
     if conn.execute("SELECT 1 FROM spaces WHERE id = ?", (body.space_id,)).fetchone() is None:
         raise HTTPException(status_code=422, detail=f"space {body.space_id} does not exist")
+    if body.status not in ("draft", "active"):
+        raise HTTPException(
+            status_code=422,
+            detail="new obligations must start as 'draft' or 'active'",
+        )
     data = _validate_fields(body.model_dump(), None)
     cur = conn.execute(
         "INSERT INTO obligations (space_id, title, kind, owner, cost_cents, recurrence, "
@@ -155,13 +173,21 @@ def patch_obligation(obligation_id: int, body: ObligationPatch):
         raise HTTPException(status_code=404, detail="Obligation not found")
     existing = dict(row)
     data = _validate_fields(body.model_dump(exclude_none=True), existing)
+    if body.superseded_by_id is not None:
+        data["superseded_by_id"] = int(body.superseded_by_id)
+    _validate_status_change(existing, data, body)
     if not data:
         raise HTTPException(status_code=422, detail="No valid fields to update")
     sets = ", ".join(f"{k} = ?" for k in data)
     conn.execute(f"UPDATE obligations SET {sets} WHERE id = ?", (*data.values(), obligation_id))
     conn.commit()
-    action = "status_changed" if set(data) == {"status"} else "updated"
-    _log(conn, obligation_id, action, existing["status"], data.get("status", existing["status"]),
-         reason="Updated via API")
+    if "status" in data and data["status"] != existing["status"]:
+        action = "superseded" if data["status"] == "superseded" else "status_changed"
+        _log(conn, obligation_id, action, existing["status"], data["status"],
+             actor=str(body.actor).strip() or "api", reason=str(body.reason).strip())
+    else:
+        _log(conn, obligation_id, "updated", existing["status"], existing["status"],
+             actor=str(body.actor).strip() or "api",
+             reason=str(body.reason).strip() or "Updated via API")
     row = conn.execute("SELECT * FROM obligations WHERE id = ?", (obligation_id,)).fetchone()
     return _enrich(conn, row)

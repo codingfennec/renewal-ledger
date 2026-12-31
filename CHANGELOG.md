@@ -10,3 +10,4 @@
 - run #45: Notice windows + escalation ladder
 - run #46: Obligation CRUD + timeline UI — `POST/PATCH /api/obligations` with validation (space exists, recurrence parses, lead/basis/status sane) and append-only `obligation_events` logging; urgency-grouped timeline with create form and inline edit (due/lead/status); 6 integration tests; migration test extended to cover 003 rollback/re-apply
 - run #46: Obligation CRUD + timeline UI
+- run #47: Obligation CRUD + timeline UI

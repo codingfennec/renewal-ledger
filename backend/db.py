@@ -12,11 +12,14 @@ MIGRATIONS_DIR = Path(__file__).parent / "migrations"
 
 
 class LockedConnection(sqlite3.Connection):
-    """sqlite3 connection with all statement execution serialized.
+    """sqlite3 connection with all statement execution AND row fetching serialized.
 
     FastAPI runs sync endpoints concurrently on anyio worker threads; sharing
     one connection without a lock corrupts in-flight statements (regression:
     intermittent 500 on /api/obligations, "fromisoformat: argument must be str").
+    Fetching outside the lock let a concurrent execute reset an in-flight
+    cursor (regression: intermittent None from fetchone under test_concurrency),
+    so cursor reads are locked as well.
     """
 
     def __init__(self, *args, **kwargs):
@@ -25,11 +28,35 @@ class LockedConnection(sqlite3.Connection):
 
     def execute(self, sql, *args, **kwargs):
         with self._lock:
-            return super().execute(sql, *args, **kwargs)
+            cursor = super().execute(sql, *args, **kwargs)
+        return _LockedCursor(cursor, self._lock)
 
     def executescript(self, script):
         with self._lock:
             return super().executescript(script)
+
+
+class _LockedCursor:
+    """Cursor wrapper whose fetch methods hold the connection lock."""
+
+    def __init__(self, cursor, lock):
+        self._cursor = cursor
+        self._lock = lock
+
+    def __getattr__(self, name):
+        return getattr(self._cursor, name)
+
+    def fetchone(self):
+        with self._lock:
+            return self._cursor.fetchone()
+
+    def fetchall(self):
+        with self._lock:
+            return self._cursor.fetchall()
+
+    def __iter__(self):
+        with self._lock:
+            yield from self._cursor
 
 
 def migrate(conn: sqlite3.Connection) -> list[str]:
