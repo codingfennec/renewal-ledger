@@ -30,12 +30,17 @@ from notices import TIERS, evaluate
 from recurrence import RecurrenceError, upcoming
 from rollup import enrich_contracts
 
-DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "ledger.db"))
+def _db_path() -> str:
+    """Resolve DB_PATH at startup (not import time) so test classes that swap
+    os.environ["DB_PATH"] between runs get their own database. Import-time
+    capture made the first-importing test module lock the DB for the whole
+    suite (regression: import/export count test failed only in full runs)."""
+    return os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "ledger.db"))
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    conn = connect(DB_PATH)
+    conn = connect(_db_path())
     applied = migrate(conn)
     if applied:
         print(f"[renewal-ledger] applied migrations: {applied}")
@@ -286,7 +291,7 @@ def analytics_overview(space_id: int | None = None, user: dict = Depends(current
 def run_migration(user: dict = Depends(current_user)):
     if user["role"] != "owner":
         raise HTTPException(status_code=403, detail="only owners can run migrations")
-    conn = connect(DB_PATH)
+    conn = connect(_db_path())
     try:
         return {"applied": migrate(conn)}
     finally:
@@ -297,7 +302,7 @@ def run_migration(user: dict = Depends(current_user)):
 def run_rollback(user: dict = Depends(current_user)):
     if user["role"] != "owner":
         raise HTTPException(status_code=403, detail="only owners can roll back migrations")
-    conn = connect(DB_PATH)
+    conn = connect(_db_path())
     try:
         return {"rolled_back": rollback(conn)}
     finally:
