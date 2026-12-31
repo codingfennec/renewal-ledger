@@ -10,7 +10,8 @@
 | Path | Purpose |
 | --- | --- |
 | `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations, /api/recurrence/next, admin migrate/rollback |
-| `backend/db.py` | Connection + migration runner (up/rollback) |
+| `backend/db.py` | Connection (lock-serialized for concurrent threads) + migration runner (up/rollback) |
+| `backend/test_concurrency.py` | Regression: 8-thread parallel API requests must all return 200 |
 | `backend/recurrence.py` | Pure recurrence engine: weekly/monthly/quarterly/annual, Nth-weekday, month-end clamping, leap-year & year-rollover, DST-safe date math |
 | `backend/notices.py` | Notice windows + escalation ladder: business-day math, holiday table, tier boundaries (T-60/T-30/T-7/overdue) |
 | `backend/test_notices.py` | 33 unit + API tests for notices/ladder |

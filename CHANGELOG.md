@@ -6,3 +6,4 @@
 - run #43: Recurrence engine — pure module (`backend/recurrence.py`) computing weekly/monthly/quarterly/annual, Nth-weekday, and month-end occurrences with month-length clamping (Jan 31 → Feb 28/29), leap-year Feb 29, year rollover, and DST-safe date-only arithmetic; 27 unit tests; `POST /api/recurrence/next` route + dashboard recurrence preview card
 - run #43: Recurrence engine
 - run #44: Notice windows + escalation ladder — business-day math with a holiday table, calendar/business lead-time subtraction, T-60/T-30/T-7/overdue tiers, `notice_basis` column + `holidays` table (migration 003, reversible), notice fields on the obligations API, ladder + notice board UI, 33 unit/API tests
+- run #44: Concurrency fix — shared SQLite connection is now lock-serialized (`db.LockedConnection`); regression test `test_concurrency.py` hammers the API from 8 threads. Fixes intermittent 500s when FastAPI worker threads queried concurrently.
