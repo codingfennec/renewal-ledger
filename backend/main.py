@@ -34,8 +34,16 @@ def _db_path() -> str:
     """Resolve DB_PATH at startup (not import time) so test classes that swap
     os.environ["DB_PATH"] between runs get their own database. Import-time
     capture made the first-importing test module lock the DB for the whole
-    suite (regression: import/export count test failed only in full runs)."""
-    return os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "ledger.db"))
+    suite (regression: import/export count test failed only in full runs).
+
+    The parent directory is created defensively: the hosting environment leaks
+    a relative DB_PATH into child processes, and sqlite refuses to open a file
+    whose directory does not exist (regression: staged backend died at startup,
+    /api/health probe failed)."""
+    path = os.environ.get("DB_PATH") or os.path.join(os.path.dirname(__file__), "ledger.db")
+    path = os.path.abspath(path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    return path
 
 
 @asynccontextmanager

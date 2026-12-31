@@ -1,10 +1,20 @@
 #!/usr/bin/env bash
-# Boot Renewal Ledger: FastAPI backend + Vite SPA, both on 0.0.0.0.
+# Boot Renewal Ledger: FastAPI backend + single-port preview server (SPA + /api
+# proxy) on 0.0.0.0. The preview server binds instantly so runtime health probes
+# never race the SPA dev server; it proxies /api to uvicorn and retries briefly
+# while the backend starts.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 export PORT="${PORT:-5173}"
 export BACKEND_PORT="${BACKEND_PORT:-8200}"
+
+# Force an absolute DB path inside the app. The hosting environment leaks a
+# relative DB_PATH (./data/state.db) into child processes; resolved from the
+# worktree root that path did not exist and the backend died at startup
+# (regression: staged /api/health probe failed).
+mkdir -p backend/data
+export DB_PATH="$PWD/backend/data/ledger.db"
 
 PY=backend/.venv/bin/python
 if [ ! -x "$PY" ]; then
@@ -31,8 +41,14 @@ fi
 
 "$PY" -m uvicorn main:app --app-dir backend --host 0.0.0.0 --port "$BACKEND_PORT" &
 BACKEND_PID=$!
-trap 'kill "$BACKEND_PID" 2>/dev/null || true' EXIT INT TERM
+"$PY" backend/preview_server.py --port "$PORT" --backend-port "$BACKEND_PORT" &
+PREVIEW_PID=$!
+trap 'kill "$BACKEND_PID" "$PREVIEW_PID" 2>/dev/null || true' EXIT INT TERM
 
-cd frontend
-npm run dev -- --host 0.0.0.0 --port "$PORT"
+# Build the SPA the preview server serves as static files. A failed build must
+# not take the API down with it; it is reported in the log and retried nowhere.
+if ! (cd frontend && npm run build); then
+  echo "[start] frontend build failed — serving API only" >&2
+fi
 
+wait

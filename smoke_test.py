@@ -47,9 +47,32 @@ def login(base, username, password):
     return opener
 
 
+def wait_spa(port, timeout=60):
+    """Poll the SPA until the preview server serves the built index.html.
+
+    The preview server binds instantly and serves frontend/dist as static
+    files; the build finishes a few seconds later, so poll instead of failing.
+    """
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as r:
+                html = r.read().decode()
+                if '<div id="root">' in html:
+                    return True
+        except OSError:
+            pass
+        time.sleep(0.5)
+    return False
+
+
 def main():
     env = dict(os.environ, PORT=PORT, BACKEND_PORT=BACKEND_PORT,
-               SESSION_SECRET=env_secret(), DEMO_PASSWORD=DEMO_PASSWORD)
+               SESSION_SECRET=env_secret(), DEMO_PASSWORD=DEMO_PASSWORD,
+               # Regression: the hosting environment leaks a relative DB_PATH
+               # into child processes; start.sh must force an absolute in-app
+               # path or the backend dies at startup and the health probe fails.
+               DB_PATH="./data/state.db")
     log = open(os.path.join(ROOT, "smoke.log"), "w")
     proc = subprocess.Popen(
         ["bash", os.path.join(ROOT, "start.sh")], env=env,
@@ -60,16 +83,20 @@ def main():
             print("FAIL: backend did not bind", file=sys.stderr)
             return 1
         if not wait_port(PORT):
-            print("FAIL: frontend did not bind", file=sys.stderr)
+            print("FAIL: preview server did not bind", file=sys.stderr)
             return 1
         with urllib.request.urlopen(f"http://127.0.0.1:{BACKEND_PORT}/api/health", timeout=10) as r:
             body = json.loads(r.read())
             assert r.status == 200 and body["status"] == "ok", body
+        if not wait_spa(PORT):
+            print("FAIL: SPA not served", file=sys.stderr)
+            return 1
         with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/", timeout=10) as r:
             html = r.read().decode()
             assert "<div id=\"root\">" in html, "SPA not served"
         with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/health", timeout=10) as r:
-            assert r.status == 200, "SPA proxy broken"
+            body = json.loads(r.read())
+            assert r.status == 200 and body["status"] == "ok", "preview /api/health broken"
         api = login(f"http://127.0.0.1:{PORT}", DEMO_USER, DEMO_PASSWORD)
         with api.open(f"http://127.0.0.1:{PORT}/api/obligations", timeout=10) as r:
             rows = json.loads(r.read())
@@ -90,7 +117,7 @@ def main():
             return 1
         except urllib.error.HTTPError as e:
             assert e.code == 401, e.code
-        print("SMOKE OK: health JSON + SPA + proxy + auth gate + notice fields + analytics overview")
+        print("SMOKE OK: health JSON + SPA + preview proxy + auth gate + notice fields + analytics overview")
         return 0
     finally:
         import signal as _s
