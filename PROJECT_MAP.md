@@ -27,6 +27,7 @@ backend/migrations/003_notice_windows.up.sql
 backend/migrations/004_auth.down.sql
 backend/migrations/004_auth.up.sql
 backend/notices.py
+backend/preview_server.py
 backend/recurrence.py
 backend/requirements.txt
 backend/rollup.py
@@ -38,6 +39,7 @@ backend/test_evidence_rollup.py
 backend/test_import_export.py
 backend/test_notices.py
 backend/test_obligations.py
+backend/test_preview.py
 backend/test_recurrence.py
 backend/test_state_machine.py
 backend/testutil.py

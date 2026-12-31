@@ -15,13 +15,19 @@ Obligation & renewal engine for households and small businesses. Vertical slice:
 
 ## Run
 ```
-./start.sh            # honors $PORT (SPA) and $BACKEND_PORT (API)
-python3 smoke_test.py # boots both, asserts health + SPA + proxy
+./start.sh            # honors $PORT (preview: SPA + /api proxy) and $BACKEND_PORT (API)
+python3 smoke_test.py # boots both, asserts health + SPA + preview proxy
 ```
+`start.sh` launches uvicorn on `$BACKEND_PORT` and a dependency-free preview
+server on `$PORT` that serves the built SPA (`frontend/dist`) and proxies
+`/api` to the backend, retrying briefly while uvicorn starts — so runtime
+health probes on `$PORT/api/health` never race startup. The DB path is forced
+to an absolute in-app path (`backend/data/ledger.db`) so an inherited relative
+`DB_PATH` can never break startup.
 
 ## Layout
-- `backend/` — FastAPI (`main.py`), SQLite runner (`db.py`), `migrations/*.up.sql|.down.sql`
-- `frontend/` — React + Vite SPA (proxies `/api` to backend)
+- `backend/` — FastAPI (`main.py`), SQLite runner (`db.py`), `migrations/*.up.sql|.down.sql`, preview server (`preview_server.py`)
+- `frontend/` — React + Vite SPA (built to `dist/`, served by the preview server)
 - `DESIGN.md` — palette, type pairing, layout archetype, tone
 - `AGENTS.md` — conventions for future milestones
 
@@ -112,7 +118,7 @@ All data routes require a session cookie (401 without one; viewer → 403 on mut
 ## Tests & verification
 
 ```
-backend/.venv/bin/python -m pytest backend/ -q   # 129 tests
+backend/.venv/bin/python -m pytest backend/ -q   # 133 tests
 backend/.venv/bin/python backend/migration_test.py
-python3 smoke_test.py                            # boots both servers, checks health + SPA + proxy
+python3 smoke_test.py                            # boots both servers, checks health + SPA + preview proxy
 ```

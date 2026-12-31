@@ -4,7 +4,7 @@
 - Backend: Python FastAPI (`backend/main.py`), plain `sqlite3` via `backend/db.py`. Venv at `backend/.venv`.
 - Frontend: React 18 + Vite (`frontend/`), CSS custom properties in `frontend/src/styles.css` per `DESIGN.md`.
 - Migrations: numbered `backend/migrations/NNN_name.{up,down}.sql`, reversible, tracked in `schema_migrations`.
-- `start.sh` binds both servers to `0.0.0.0`; `$PORT` = SPA, `$BACKEND_PORT` = API (default 8200). SPA proxies `/api`.
+- `start.sh` binds both servers to `0.0.0.0`; `$PORT` = preview server (stdlib, serves built SPA + proxies `/api` with startup retry), `$BACKEND_PORT` = uvicorn API (default 8200). DB path is forced absolute (`backend/data/ledger.db`) so an inherited relative `DB_PATH` can't break startup.
 
 ## Module map
 | Path | Purpose |
@@ -21,6 +21,8 @@
 | `backend/test_state_machine.py` | Lifecycle transition tests (legal/illegal, event log) |
 | `backend/test_evidence_rollup.py` | 6 tests: evidence-gated closure 422 + supersession-safe rollup regression |
 | `backend/db.py` | Connection (lock-serialized for concurrent threads) + migration runner (up/rollback) |
+| `backend/preview_server.py` | Stdlib single-port preview: serves `frontend/dist` (SPA fallback) + proxies `/api` to uvicorn, retrying 2.5s so immediate health probes never race startup |
+| `backend/test_preview.py` | 4 regressions: proxy forwards JSON/cookies, slow-backend retry, static fallback + 503 while build pending, leaked relative DB_PATH |
 | `backend/test_concurrency.py` | Regression: 8-thread parallel API requests must all return 200 |
 | `backend/recurrence.py` | Pure recurrence engine: weekly/monthly/quarterly/annual, Nth-weekday, month-end clamping, leap-year & year-rollover, DST-safe date math |
 | `backend/notices.py` | Notice windows + escalation ladder: business-day math, holiday table, tier boundaries (T-60/T-30/T-7/overdue) |
@@ -41,7 +43,7 @@
 | `frontend/src/EventLog.jsx` | Collapsible per-obligation audit trail (append-only events) |
 | `frontend/src/ImportExport.jsx` | CSV import (file → preview → mapping grid → per-row error table) + ICS/CSV export downloads |
 | `frontend/src/styles.css` | Style entry — `@import`s partials in cascade order: `styles/tokens.css` (palette/type), `styles/base.css` (shell, cards, controls, focus rings), `styles/timeline.css` (ladder, notices, timeline, quick capture, evidence, audit), `styles/panels.css` (auth, import/export, analytics), `styles/mobile.css` (44px touch overrides) |
-| `smoke_test.py` | Boots both servers, asserts health JSON + SPA + proxy |
+| `smoke_test.py` | Boots both servers via start.sh (leaks a bad relative DB_PATH on purpose), asserts health JSON + SPA + preview proxy + auth gate |
 
 ## Conventions
 - Design language lives in `DESIGN.md` — keep palette/type/layout consistent.
