@@ -22,7 +22,7 @@ def migrate(conn: sqlite3.Connection) -> list[str]:
         version = int(up.name.split("_", 1)[0])
         if version in applied:
             continue
-        name = up.name[len(str(version)) + 1:-7]
+        name = up.name[:-7]  # stem, e.g. "002_domain"
         with open(up) as f:
             conn.executescript(f.read())
         conn.execute(
@@ -42,7 +42,7 @@ def rollback(conn: sqlite3.Connection) -> list[str]:
     if not row:
         return []
     version, name = row
-    down = MIGRATIONS_DIR / f"{version}_{name}.down.sql"
+    down = MIGRATIONS_DIR / f"{name}.down.sql"
     with open(down) as f:
         conn.executescript(f.read())
     conn.execute("DELETE FROM schema_migrations WHERE version = ?", (version,))

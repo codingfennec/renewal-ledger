@@ -1,4 +1,4 @@
-"""Renewal Ledger API — vertical slice: health, spaces, obligations."""
+"""Renewal Ledger API — health, spaces, obligations, parties, contracts, events, evidence."""
 import os
 from contextlib import asynccontextmanager
 
@@ -35,12 +35,16 @@ def health():
     conn = app.state.conn
     spaces = conn.execute("SELECT COUNT(*) FROM spaces").fetchone()[0]
     obligations = conn.execute("SELECT COUNT(*) FROM obligations").fetchone()[0]
+    parties = conn.execute("SELECT COUNT(*) FROM parties").fetchone()[0]
+    contracts = conn.execute("SELECT COUNT(*) FROM contracts").fetchone()[0]
     return {
         "status": "ok",
         "service": "renewal-ledger",
         "version": "0.1.0",
         "spaces": spaces,
         "obligations": obligations,
+        "parties": parties,
+        "contracts": contracts,
     }
 
 
@@ -59,6 +63,42 @@ def list_obligations(space_id: int | None = None):
         ).fetchall()
     else:
         rows = conn.execute("SELECT * FROM obligations ORDER BY due_date").fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.get("/api/parties")
+def list_parties(space_id: int | None = None):
+    conn = app.state.conn
+    if space_id is not None:
+        rows = conn.execute("SELECT * FROM parties WHERE space_id = ? ORDER BY name", (space_id,)).fetchall()
+    else:
+        rows = conn.execute("SELECT * FROM parties ORDER BY name").fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.get("/api/contracts")
+def list_contracts(space_id: int | None = None):
+    conn = app.state.conn
+    if space_id is not None:
+        rows = conn.execute("SELECT * FROM contracts WHERE space_id = ? ORDER BY id", (space_id,)).fetchall()
+    else:
+        rows = conn.execute("SELECT * FROM contracts ORDER BY id").fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.get("/api/obligations/{obligation_id}/events")
+def list_events(obligation_id: int):
+    rows = app.state.conn.execute(
+        "SELECT * FROM obligation_events WHERE obligation_id = ? ORDER BY id", (obligation_id,)
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.get("/api/obligations/{obligation_id}/evidence")
+def list_evidence(obligation_id: int):
+    rows = app.state.conn.execute(
+        "SELECT * FROM evidence WHERE obligation_id = ? ORDER BY id", (obligation_id,)
+    ).fetchall()
     return [dict(r) for r in rows]
 
 

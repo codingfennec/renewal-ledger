@@ -11,7 +11,8 @@
 | --- | --- |
 | `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations, admin migrate/rollback |
 | `backend/db.py` | Connection + migration runner (up/rollback) |
-| `backend/migrations/` | 001_init (spaces + obligations + demo seed) |
+| `backend/migrations/` | 001_init (spaces + obligations), 002_domain (parties, contracts, obligation_events, evidence + seed fixtures) |
+| `backend/migration_test.py` | up/down/re-migrate preservation test |
 | `frontend/src/App.jsx` | Dashboard: health panel + obligations table |
 | `frontend/src/styles.css` | Design tokens & layout |
 | `smoke_test.py` | Boots both servers, asserts health JSON + SPA + proxy |
