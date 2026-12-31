@@ -2,6 +2,17 @@
 
 Obligation & renewal engine for households and small businesses. Vertical slice: FastAPI + SQLite backend, React/Vite SPA, reversible migrations, health endpoint, demo seed data.
 
+## Features
+
+- **Recurrence engine** — weekly/monthly/quarterly/annual, Nth-weekday, month-end clamping, leap-year and year-rollover-safe date math; live preview on the dashboard.
+- **Notice windows & escalation ladder** — calendar or business-day lead-time subtraction (weekends + holidays skipped), T-60/T-30/T-7/overdue tiers, notice board.
+- **Lifecycle state machine** — `draft → active → blocked → deferred → completed → superseded`, illegal transitions rejected with a reason, every change appended to an append-only event log (audit trail per obligation).
+- **Evidence-backed completion** — obligations flagged `evidence_required` cannot close without a receipt/document/confirmation/photo (422 gate); supersession-safe contract rollup.
+- **Auth & permissions** — bcrypt passwords, HMAC session cookie (`SESSION_SECRET` env), roles owner/staff/viewer, per-space data isolation; demo owner seeded.
+- **Import/export** — CSV import with column mapping + per-row validation errors; ICS and CSV export.
+- **Analytics** — lapse-risk scores, 12-month deadline density, cost forecast per cadence, completion rate + stall age.
+- **Data safety** — numbered reversible migrations; re-migrating preserves rows.
+
 ## Run
 ```
 ./start.sh            # honors $PORT (SPA) and $BACKEND_PORT (API)
@@ -73,3 +84,35 @@ Passwords are bcrypt-hashed (migration 004 adds `users`; nothing is stored in pl
 - **Completion** — completion rate (`completed / total`) plus stall age per unfinished obligation (days since the last logged event, falling back to creation date).
 
 The dashboard Analytics card shows stat tiles, a sortable risk list with score bars, a 6-across density grid (3-across on mobile), and CSS-bar forecast columns. Tests: `backend/.venv/bin/python backend/test_analytics.py` (21 tests: per-cadence forecast totals, density counts, risk bands, completion/stall math, API shape + space isolation).
+
+## API reference
+
+All data routes require a session cookie (401 without one; viewer → 403 on mutations). Demo login: `owner` / `renewal-demo-2026` (override with `DEMO_PASSWORD`).
+
+| Endpoint | Method | Role | Purpose |
+| --- | --- | --- | --- |
+| `/api/health` | GET | public | DB + migration status |
+| `/api/auth/signup` | POST | public | Create account (bcrypt hash) |
+| `/api/auth/login` / `/api/auth/logout` | POST | public | Session cookie issue/revoke |
+| `/api/auth/me` | GET | any | Current user + role |
+| `/api/spaces` | GET | any | Spaces visible to caller |
+| `/api/obligations` | GET / POST | read / write | List (with notice enrichment) / create (logged `created`) |
+| `/api/obligations/{id}` | GET / PATCH | read / write | Detail / update fields or status transition (reason required; 409 on illegal) |
+| `/api/obligations/{id}/events` | GET | read | Append-only audit trail |
+| `/api/obligations/{id}/evidence` | GET / POST | read / write | Attach/list receipts, documents, confirmations, photos |
+| `/api/parties`, `/api/contracts` | GET | read | Counterparties / agreements with `rollup` field |
+| `/api/recurrence/next` | POST | read | Preview next occurrence of a rule |
+| `/api/notice/ladder` | GET | read | Per-tier counts + notice board |
+| `/api/holidays` | GET | read | Holiday calendar |
+| `/api/analytics/overview` | GET | read | Risk scores, density, forecast, completion |
+| `/api/import/preview`, `/api/import/obligations` | POST | write | CSV mapping preview / import with per-row errors |
+| `/api/export/ics?days=N`, `/api/export/csv` | GET | read | Calendar + report downloads |
+| `/api/admin/migrate`, `/api/admin/rollback` | POST | owner | Apply/undo latest migration |
+
+## Tests & verification
+
+```
+backend/.venv/bin/python -m pytest backend/ -q   # 129 tests
+backend/.venv/bin/python backend/migration_test.py
+python3 smoke_test.py                            # boots both servers, checks health + SPA + proxy
+```

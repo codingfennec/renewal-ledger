@@ -9,6 +9,7 @@ CHANGELOG.md
 DESIGN.md
 README.md
 backend/.session_secret
+backend/analytics.py
 backend/auth.py
 backend/crud.py
 backend/db.py
@@ -30,6 +31,7 @@ backend/recurrence.py
 backend/requirements.txt
 backend/rollup.py
 backend/state.py
+backend/test_analytics.py
 backend/test_auth.py
 backend/test_concurrency.py
 backend/test_evidence_rollup.py
@@ -42,13 +44,20 @@ backend/testutil.py
 frontend/index.html
 frontend/package-lock.json
 frontend/package.json
+frontend/src/Analytics.jsx
 frontend/src/App.jsx
 frontend/src/AuthGate.jsx
 frontend/src/EventLog.jsx
 frontend/src/ImportExport.jsx
 frontend/src/NoticeBoard.jsx
+frontend/src/QuickCapture.jsx
 frontend/src/Timeline.jsx
 frontend/src/main.jsx
+frontend/src/styles/base.css
+frontend/src/styles/mobile.css
+frontend/src/styles/panels.css
+frontend/src/styles/timeline.css
+frontend/src/styles/tokens.css
 frontend/src/styles.css
 frontend/vite.config.js
 smoke.log
