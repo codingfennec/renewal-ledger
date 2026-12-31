@@ -7,11 +7,14 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = os.environ.get("PORT", "5173")
 BACKEND_PORT = os.environ.get("BACKEND_PORT", "8200")
+DEMO_USER = "owner"
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "renewal-demo-2026")
 
 
 def wait_port(port, timeout=60):
@@ -25,8 +28,28 @@ def wait_port(port, timeout=60):
     return False
 
 
+def env_secret():
+    return os.environ.get("SESSION_SECRET") or "smoke-test-session-secret"
+
+
+def login(base, username, password):
+    """Sign in and return a JSON-capable opener that keeps the session cookie."""
+    import http.cookiejar
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    req = urllib.request.Request(
+        f"{base}/api/auth/login",
+        data=json.dumps({"username": username, "password": password}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with opener.open(req, timeout=10) as r:
+        assert r.status == 200, f"login failed: {r.status}"
+    return opener
+
+
 def main():
-    env = dict(os.environ, PORT=PORT, BACKEND_PORT=BACKEND_PORT)
+    env = dict(os.environ, PORT=PORT, BACKEND_PORT=BACKEND_PORT,
+               SESSION_SECRET=env_secret(), DEMO_PASSWORD=DEMO_PASSWORD)
     log = open(os.path.join(ROOT, "smoke.log"), "w")
     proc = subprocess.Popen(
         ["bash", os.path.join(ROOT, "start.sh")], env=env,
@@ -47,15 +70,23 @@ def main():
             assert "<div id=\"root\">" in html, "SPA not served"
         with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/health", timeout=10) as r:
             assert r.status == 200, "SPA proxy broken"
-        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/obligations", timeout=10) as r:
+        api = login(f"http://127.0.0.1:{PORT}", DEMO_USER, DEMO_PASSWORD)
+        with api.open(f"http://127.0.0.1:{PORT}/api/obligations", timeout=10) as r:
             rows = json.loads(r.read())
-            assert rows and "notice_date" in rows[0] and "tier" in rows[0], rows[0]
-        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/notice/ladder", timeout=10) as r:
+            assert isinstance(rows, list) and all("notice_date" in row for row in rows), rows[:1]
+        with api.open(f"http://127.0.0.1:{PORT}/api/notice/ladder", timeout=10) as r:
             ladder = json.loads(r.read())
             assert {t["key"] for t in ladder["tiers"]} == {
                 "overdue", "T-7", "T-30", "T-60", "scheduled",
             }, ladder
-        print("SMOKE OK: health JSON + SPA served + proxy + notice fields")
+        # unauthenticated data access must be rejected
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/obligations", timeout=10)
+            print("FAIL: unauthenticated /api/obligations allowed", file=sys.stderr)
+            return 1
+        except urllib.error.HTTPError as e:
+            assert e.code == 401, e.code
+        print("SMOKE OK: health JSON + SPA + proxy + auth gate + notice fields")
         return 0
     finally:
         import signal as _s

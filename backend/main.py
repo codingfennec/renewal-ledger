@@ -30,9 +30,24 @@ async def lifespan(app: FastAPI):
     applied = migrate(conn)
     if applied:
         print(f"[renewal-ledger] applied migrations: {applied}")
+    _seed_demo_user(conn)
     app.state.conn = conn
     yield
     conn.close()
+
+
+def _seed_demo_user(conn) -> None:
+    """First-run demo account so the ledger is usable out of the box."""
+    if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]:
+        return
+    from auth import hash_password
+    password = os.environ.get("DEMO_PASSWORD", "renewal-demo-2026")
+    conn.execute(
+        "INSERT INTO users (username, password_hash, role, space_id) VALUES (?, ?, ?, ?)",
+        ("owner", hash_password(password), "owner", None),
+    )
+    conn.commit()
+    print("[renewal-ledger] seeded demo login: owner / (DEMO_PASSWORD)")
 
 
 app = FastAPI(title="Renewal Ledger API", version="0.2.0", lifespan=lifespan)
@@ -66,12 +81,9 @@ def health():
 
 
 @app.get("/api/spaces")
-def list_spaces(user: dict = Depends(current_user)):
-    conn = app.state.conn
-    if user["role"] == "owner":
-        rows = conn.execute("SELECT * FROM spaces ORDER BY id").fetchall()
-    else:
-        rows = conn.execute("SELECT * FROM spaces WHERE id = ?", (user["space_id"],)).fetchall()
+def list_spaces():
+    """Space names are public metadata (needed by the signup form); data stays isolated."""
+    rows = app.state.conn.execute("SELECT * FROM spaces ORDER BY id").fetchall()
     return [dict(r) for r in rows]
 
 

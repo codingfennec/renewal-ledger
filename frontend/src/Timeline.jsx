@@ -54,9 +54,9 @@ function useObligations() {
   return { ...state, refresh };
 }
 
-function ObligationForm({ spaces, onCreated }) {
+function ObligationForm({ spaces, onCreated, userSpaceId }) {
   const [form, setForm] = useState({
-    space_id: 1,
+    space_id: userSpaceId ?? 1,
     title: "",
     kind: "other",
     owner: "",
@@ -98,7 +98,7 @@ function ObligationForm({ spaces, onCreated }) {
       <label className="field">
         <span>Space</span>
         <select value={form.space_id} onChange={(e) => set("space_id", Number(e.target.value))}>
-          {spaces.map((s) => (
+          {(userSpaceId ? spaces.filter((s) => s.id === userSpaceId) : spaces).map((s) => (
             <option key={s.id} value={s.id}>{s.name}</option>
           ))}
         </select>
@@ -162,7 +162,7 @@ const STATUS_LABELS = {
 const EVIDENCE_KINDS = ["receipt", "document", "confirmation", "photo"];
 const EVIDENCE_LABELS = { receipt: "Receipt", document: "Document", confirmation: "Confirmation", photo: "Photo" };
 
-function EvidencePanel({ obligation }) {
+function EvidencePanel({ obligation, canWrite }) {
   const [items, setItems] = useState(null);
   const [kind, setKind] = useState("receipt");
   const [label, setLabel] = useState("");
@@ -208,7 +208,7 @@ function EvidencePanel({ obligation }) {
           ? (count ? `Evidence: ${count} ✓` : "Evidence required")
           : "Evidence optional"}
       </span>
-      {obligation.status !== "superseded" && (
+      {canWrite && obligation.status !== "superseded" && (
         <form className="evidence-add" onSubmit={add}>
           <select aria-label="Evidence type" value={kind} onChange={(e) => setKind(e.target.value)}>
             {EVIDENCE_KINDS.map((k) => <option key={k} value={k}>{EVIDENCE_LABELS[k]}</option>)}
@@ -300,7 +300,7 @@ function InlineEdit({ obligation, onSaved }) {
   );
 }
 
-function ObligationCard({ obligation, onChanged }) {
+function ObligationCard({ obligation, onChanged, canWrite }) {
   return (
     <li className={`notice ${TIER_TONE[obligation.tier]}`}>
       <div className="notice-top">
@@ -318,14 +318,15 @@ function ObligationCard({ obligation, onChanged }) {
       </dl>
       <div className="notice-foot">
         <p className="notice-action">{obligation.tier_action}</p>
-        <InlineEdit obligation={obligation} onSaved={onChanged} />
+        {canWrite ? <InlineEdit obligation={obligation} onSaved={onChanged} />
+                  : <span className="badge">read-only</span>}
       </div>
-      <EvidencePanel obligation={obligation} />
+      <EvidencePanel obligation={obligation} canWrite={canWrite} />
     </li>
   );
 }
 
-export default function Timeline() {
+export default function Timeline({ canWrite = true, userSpaceId = null }) {
   const { loading, data, error, refresh } = useObligations();
   const [spaces, setSpaces] = useState([]);
 
@@ -343,7 +344,9 @@ export default function Timeline() {
 
   return (
     <div className="timeline">
-      <ObligationForm spaces={spaces} onCreated={refresh} />
+      {canWrite && (
+        <ObligationForm spaces={spaces} onCreated={refresh} userSpaceId={userSpaceId} />
+      )}
       {TIER_ORDER.filter((t) => groups.get(t).length).map((tier) => (
         <section key={tier} className={`tier-group ${TIER_TONE[tier]}`}>
           <h3 className="tier-heading">
@@ -352,12 +355,14 @@ export default function Timeline() {
           </h3>
           <ul className="notice-list">
             {groups.get(tier).map((o) => (
-              <ObligationCard key={o.id} obligation={o} onChanged={refresh} />
+              <ObligationCard key={o.id} obligation={o} onChanged={refresh} canWrite={canWrite} />
             ))}
           </ul>
         </section>
       ))}
-      {!data.length && <p className="muted">No obligations yet — add one above.</p>}
+      {!data.length && (
+        <p className="muted">No obligations yet{canWrite ? " — add one above." : "."}</p>
+      )}
     </div>
   );
 }

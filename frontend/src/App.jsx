@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import AuthGate, { UserBadge } from "./AuthGate.jsx";
 import { NoticeLadder } from "./NoticeBoard.jsx";
 import Timeline from "./Timeline.jsx";
 
@@ -114,47 +115,55 @@ function RecurrencePreview() {
 
 export default function App() {
   return (
-    <>
-      <header className="topbar">
-        <div className="wordmark">
-          <span className="mark" /> Renewal Ledger
-        </div>
-        <span className="tag">Obligations &amp; renewals</span>
-      </header>
-      <main>
-        <h1>Dashboard</h1>
-        <p className="lede">Live view of the renewal engine: API health and upcoming obligations.</p>
-        <section className="card">
-          <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: 20 }}>
-            System health
-          </h2>
-          <HealthPanel />
-        </section>
-        <section className="card" style={{ marginTop: 16 }}>
-          <h2 className="card-title">Escalation ladder</h2>
-          <p className="muted card-note">
-            Tier counts across every obligation, most urgent first.
-          </p>
-          <NoticeLadder />
-        </section>
-        <section className="card" style={{ marginTop: 16 }}>
-          <h2 className="card-title">Obligation timeline</h2>
-          <p className="card-note">
-            Every obligation grouped by urgency tier, with its computed due date and
-            notice deadline. Add or edit an obligation and the timeline refreshes.
-          </p>
-          <Timeline />
-        </section>
-        <section className="card" style={{ marginTop: 16 }}>
-          <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: 20 }}>
-            Recurrence preview
-          </h2>
-          <p className="muted" style={{ marginTop: 0 }}>
-            See how the recurrence engine resolves a rule into concrete due dates.
-          </p>
-          <RecurrencePreview />
-        </section>
-      </main>
-    </>
+    <AuthGate>
+      {(user) => (
+        <>
+          <header className="topbar">
+            <div className="wordmark">
+              <span className="mark" /> Renewal Ledger
+            </div>
+            <UserBadge user={user} onSignedOut={() => window.location.reload()} />
+          </header>
+          <main>
+            <h1>Dashboard</h1>
+            <p className="lede">
+              Live view of the renewal engine{user.role === "viewer" ? " (read-only)" : ""}:
+              API health and upcoming obligations.
+            </p>
+            <section className="card">
+              <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: 20 }}>
+                System health
+              </h2>
+              <HealthPanel />
+            </section>
+            <section className="card" style={{ marginTop: 16 }}>
+              <h2 className="card-title">Escalation ladder</h2>
+              <p className="muted card-note">
+                Tier counts across every obligation, most urgent first.
+              </p>
+              <NoticeLadder />
+            </section>
+            <section className="card" style={{ marginTop: 16 }}>
+              <h2 className="card-title">Obligation timeline</h2>
+              <p className="card-note">
+                Every obligation grouped by urgency tier, with its computed due date and
+                notice deadline. Add or edit an obligation and the timeline refreshes.
+              </p>
+              <Timeline canWrite={user.role !== "viewer"}
+                userSpaceId={user.role === "owner" ? null : user.space_id} />
+            </section>
+            <section className="card" style={{ marginTop: 16 }}>
+              <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: 20 }}>
+                Recurrence preview
+              </h2>
+              <p className="muted" style={{ marginTop: 0 }}>
+                See how the recurrence engine resolves a rule into concrete due dates.
+              </p>
+              <RecurrencePreview />
+            </section>
+          </main>
+        </>
+      )}
+    </AuthGate>
   );
 }

@@ -576,3 +576,62 @@ table.ledger td {
 
 .field.checkbox { flex-direction: row; align-items: center; gap: 8px; }
 .field.checkbox input { width: 20px; height: 20px; min-height: 20px; accent-color: var(--ledger); }
+
+/* ---- Auth gate ---- */
+.auth-card {
+  max-width: 420px;
+  margin: 48px auto;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.auth-card h2 {
+  font-family: var(--font-display);
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.auth-tabs .tab {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-soft);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.auth-tabs .tab.active {
+  background: var(--ledger-soft);
+  border-color: var(--ledger);
+  color: var(--ledger);
+  font-weight: 600;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.role-badge {
+  background: var(--ledger-soft);
+  color: var(--ledger);
+  border: 1px solid var(--ledger);
+}
