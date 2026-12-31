@@ -1,5 +1,12 @@
 /* Renewal Ledger styles — see DESIGN.md. Entry point; partials are imported
-   in cascade order: tokens → base → timeline → panels → mobile overrides. */
+   in cascade order: tokens → base → timeline → panels → mobile overrides.
+   Fonts are self-hosted (@fontsource) so the app never depends on external
+   network requests — isolated/offline environments get zero failed requests. */
+@import "@fontsource/fraunces/500.css";
+@import "@fontsource/fraunces/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
 @import "./styles/tokens.css";
 @import "./styles/base.css";
 @import "./styles/timeline.css";

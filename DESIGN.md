@@ -25,6 +25,7 @@ Dark surfaces are avoided; the ledger metaphor is light paper with confident gre
 ## Type pairing
 - **Display/headers: `Fraunces`** (serif, opsz axis) — bookkeeping gravitas for the wordmark, page titles, obligation names.
 - **Body/UI: `Inter`** — dense tables, form controls, badges.
+- **Fonts are self-hosted** via `@fontsource` (bundled woff2, imported in `styles.css`) — no external font CDN, so the app renders identically offline and makes zero third-party network requests.
 - **Numerals: tabular-figures everywhere** (dates, money, countdowns) — a ledger must align columns.
 - Scale: 28/20/16 body; labels 13 uppercase-tracked.
 
