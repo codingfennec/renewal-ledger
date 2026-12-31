@@ -9,7 +9,10 @@
 ## Module map
 | Path | Purpose |
 | --- | --- |
-| `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations (GET), /api/recurrence/next, admin migrate/rollback |
+| `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations, /api/parties, /api/contracts, /api/recurrence/next, /api/notice/ladder, /api/holidays, admin migrate/rollback; all data routes auth-gated |
+| `backend/auth.py` | bcrypt hashing, HMAC session cookie (SESSION_SECRET env), signup/login/logout/me, roles owner/staff/viewer, per-space isolation helpers |
+| `backend/testutil.py` | Test helpers: SESSION_SECRET bootstrap, sign_in / sign_in_owner |
+| `backend/test_auth.py` | 12 auth tests: hashing, 401 paths, tampered cookies, all three roles, space isolation |
 | `backend/crud.py` | POST/PATCH /api/obligations: validation (space, recurrence, lead, basis, status), append-only event log, evidence gate on closure |
 | `backend/state.py` | Lifecycle state machine: legal transitions + append-only event log |
 | `backend/evidence.py` | Evidence kinds (receipt/document/confirmation/photo), POST /evidence, 422 gate on evidence_required closure |
@@ -23,9 +26,10 @@
 | `backend/notices.py` | Notice windows + escalation ladder: business-day math, holiday table, tier boundaries (T-60/T-30/T-7/overdue) |
 | `backend/test_notices.py` | 33 unit + API tests for notices/ladder |
 | `backend/test_recurrence.py` | 27 unit tests for the recurrence engine |
-| `backend/migrations/` | 001_init, 002_domain, 003_notice_windows (holidays + obligations.notice_basis) |
+| `backend/migrations/` | 001_init, 002_domain, 003_notice_windows (holidays + obligations.notice_basis), 004_auth (users) |
 | `backend/migration_test.py` | up/down/re-migrate preservation test |
-| `frontend/src/App.jsx` | Dashboard shell: health panel, ladder + notice sections, recurrence preview |
+| `frontend/src/App.jsx` | Dashboard shell: auth gate wrapper, health panel, ladder + notice sections, recurrence preview |
+| `frontend/src/AuthGate.jsx` | Login/signup gate, session bootstrap (/api/auth/me), user badge + sign-out |
 | `frontend/src/NoticeBoard.jsx` | Escalation ladder rungs |
 | `frontend/src/Timeline.jsx` | Urgency-grouped timeline: create form, inline edit (due/lead/status) |
 | `frontend/src/EventLog.jsx` | Collapsible per-obligation audit trail (append-only events) |

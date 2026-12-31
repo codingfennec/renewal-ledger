@@ -15,3 +15,5 @@
 - run #51: Evidence-backed completion + supersession-safe rollup — `POST /api/obligations/{id}/evidence` (receipt/document/confirmation/photo, event-logged); closing an `evidence_required` obligation without evidence returns 422; contracts API gains a `rollup` field that ignores superseded children (regression tests for the rollup bug class); timeline evidence badges + attach form; 6 new tests (88 total)
 - run #51: Evidence-backed completion + supersession-safe rollup
 - run #52: State machine + audit trail UI — lifecycle transitions already enforced (409 w/ reason, append-only event log, 12 tests); new per-obligation collapsible `EventLog` panel on timeline cards surfaces the audit trail (action, from→to, actor, reason, timestamp); docs aligned
+- run #53: Auth — bcrypt-hashed passwords (no plaintext), HMAC-signed session cookie with `SESSION_SECRET` read from env (server refuses to boot without it), roles owner/staff/viewer, per-space isolation enforced on every route, login/signup gate UI + user badge + viewer read-only mode, demo seed owner, 12 auth tests (100 total)
+- run #53: Auth, hashed passwords, roles, env secrets
