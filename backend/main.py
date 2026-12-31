@@ -17,6 +17,7 @@ from auth import (
 from crud import router as crud_router
 from db import connect, migrate, rollback
 from evidence import router as evidence_router
+from importer import router as io_router
 from notices import TIERS, evaluate
 from recurrence import RecurrenceError, upcoming
 from rollup import enrich_contracts
@@ -54,6 +55,7 @@ app = FastAPI(title="Renewal Ledger API", version="0.2.0", lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(crud_router)
 app.include_router(evidence_router)
+app.include_router(io_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

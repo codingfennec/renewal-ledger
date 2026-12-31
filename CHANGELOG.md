@@ -17,3 +17,4 @@
 - run #52: State machine + audit trail UI — lifecycle transitions already enforced (409 w/ reason, append-only event log, 12 tests); new per-obligation collapsible `EventLog` panel on timeline cards surfaces the audit trail (action, from→to, actor, reason, timestamp); docs aligned
 - run #53: Auth — bcrypt-hashed passwords (no plaintext), HMAC-signed session cookie with `SESSION_SECRET` read from env (server refuses to boot without it), roles owner/staff/viewer, per-space isolation enforced on every route, login/signup gate UI + user badge + viewer read-only mode, demo seed owner, 12 auth tests (100 total)
 - run #53: Auth, hashed passwords, roles, env secrets
+- run #54: Auth, hashed passwords, roles, env secrets
