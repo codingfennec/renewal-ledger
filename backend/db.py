@@ -5,9 +5,31 @@ Migrations live in backend/migrations/ as numbered files:
 Applied in order, tracked in schema_migrations. Fully reversible.
 """
 import sqlite3
+import threading
 from pathlib import Path
 
 MIGRATIONS_DIR = Path(__file__).parent / "migrations"
+
+
+class LockedConnection(sqlite3.Connection):
+    """sqlite3 connection with all statement execution serialized.
+
+    FastAPI runs sync endpoints concurrently on anyio worker threads; sharing
+    one connection without a lock corrupts in-flight statements (regression:
+    intermittent 500 on /api/obligations, "fromisoformat: argument must be str").
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._lock = threading.Lock()
+
+    def execute(self, sql, *args, **kwargs):
+        with self._lock:
+            return super().execute(sql, *args, **kwargs)
+
+    def executescript(self, script):
+        with self._lock:
+            return super().executescript(script)
 
 
 def migrate(conn: sqlite3.Connection) -> list[str]:
@@ -51,7 +73,7 @@ def rollback(conn: sqlite3.Connection) -> list[str]:
 
 
 def connect(db_path: str) -> sqlite3.Connection:
-    conn = sqlite3.connect(db_path, check_same_thread=False)
+    conn = sqlite3.connect(db_path, check_same_thread=False, factory=LockedConnection)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
