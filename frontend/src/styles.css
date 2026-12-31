@@ -770,3 +770,161 @@ table.ledger td {
   text-decoration: none;
   min-height: 44px;
 }
+
+/* ---- Analytics ---- */
+.analytics { display: grid; gap: 20px; margin-top: 14px; }
+
+.an-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.stat .note { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+.an-block { display: grid; gap: 8px; }
+
+.an-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.an-note { margin: 0; font-size: 13px; }
+
+.risk-panel { display: grid; gap: 10px; }
+
+.risk-panel .field { display: flex; flex-direction: column; gap: 4px; max-width: 220px; }
+.risk-panel .field span { font-size: 13px; color: var(--ink-soft); }
+
+.risk-panel select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  width: 100%;
+}
+
+.risk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.risk-row {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+}
+
+.risk-row.tier-overdue { border-left-color: var(--overdue); }
+.risk-row.tier-7 { border-left-color: var(--tier-7); }
+.risk-row.tier-30 { border-left-color: var(--tier-30); }
+.risk-row.tier-60 { border-left-color: var(--tier-60); }
+
+.risk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.risk-title { font-weight: 600; }
+
+.risk-band { border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+.risk-row.tier-overdue .risk-band { color: var(--overdue); }
+.risk-row.tier-7 .risk-band { color: var(--tier-7); }
+.risk-row.tier-30 .risk-band { color: var(--tier-30); }
+.risk-row.tier-60 .risk-band { color: var(--tier-60); }
+
+.risk-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ledger-soft);
+  margin: 8px 0 6px;
+  overflow: hidden;
+}
+
+.risk-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ledger);
+}
+
+.risk-row.tier-overdue .risk-bar-fill { background: var(--overdue); }
+.risk-row.tier-7 .risk-bar-fill { background: var(--tier-7); }
+.risk-row.tier-30 .risk-bar-fill { background: var(--tier-30); }
+
+.risk-meta { margin: 0; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+.density-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.density-cell {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ledger-soft);
+  padding: 8px 6px;
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+
+.density-month { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
+.density-count { font-family: var(--font-display); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.forecast-bars {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  height: 140px;
+  padding-top: 4px;
+}
+
+.forecast-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 4px;
+}
+
+.forecast-bar {
+  width: 100%;
+  max-width: 36px;
+  background: var(--ledger);
+  border-radius: 4px 4px 0 0;
+}
+
+.forecast-month { font-size: 10px; color: var(--ink-soft); white-space: nowrap; }
+
+.forecast-total { margin: 8px 0 0; font-size: 14px; }
+
+.stall-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+
+.stall-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.stall-badge { color: var(--tier-7); border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+@media (max-width: 480px) {
+  .density-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .forecast-month { font-size: 9px; }
+  .risk-panel .field { max-width: none; }
+}

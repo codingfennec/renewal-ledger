@@ -3,6 +3,7 @@ import AuthGate, { UserBadge } from "./AuthGate.jsx";
 import { NoticeLadder } from "./NoticeBoard.jsx";
 import Timeline from "./Timeline.jsx";
 import ImportExport from "./ImportExport.jsx";
+import Analytics from "./Analytics.jsx";
 
 function HealthPanel() {
   const [state, setState] = useState({ loading: true });
@@ -144,6 +145,14 @@ export default function App() {
                 Tier counts across every obligation, most urgent first.
               </p>
               <NoticeLadder />
+            </section>
+            <section className="card" style={{ marginTop: 16 }}>
+              <h2 className="card-title">Analytics</h2>
+              <p className="card-note">
+                Lapse-risk scores, deadline density, the 12-month cost forecast and
+                completion health for every obligation in scope.
+              </p>
+              <Analytics />
             </section>
             <section className="card" style={{ marginTop: 16 }}>
               <h2 className="card-title">Obligation timeline</h2>
