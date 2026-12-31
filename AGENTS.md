@@ -12,10 +12,13 @@
 | `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations, /api/recurrence/next, admin migrate/rollback |
 | `backend/db.py` | Connection + migration runner (up/rollback) |
 | `backend/recurrence.py` | Pure recurrence engine: weekly/monthly/quarterly/annual, Nth-weekday, month-end clamping, leap-year & year-rollover, DST-safe date math |
+| `backend/notices.py` | Notice windows + escalation ladder: business-day math, holiday table, tier boundaries (T-60/T-30/T-7/overdue) |
+| `backend/test_notices.py` | 33 unit + API tests for notices/ladder |
 | `backend/test_recurrence.py` | 27 unit tests for the recurrence engine |
-| `backend/migrations/` | 001_init (spaces + obligations), 002_domain (parties, contracts, obligation_events, evidence + seed fixtures) |
+| `backend/migrations/` | 001_init, 002_domain, 003_notice_windows (holidays + obligations.notice_basis) |
 | `backend/migration_test.py` | up/down/re-migrate preservation test |
-| `frontend/src/App.jsx` | Dashboard: health panel, obligations table, recurrence preview |
+| `frontend/src/App.jsx` | Dashboard shell: health panel, ladder + notice sections, recurrence preview |
+| `frontend/src/NoticeBoard.jsx` | Escalation ladder rungs and per-obligation notice cards |
 | `frontend/src/styles.css` | Design tokens & layout |
 | `smoke_test.py` | Boots both servers, asserts health JSON + SPA + proxy |
 

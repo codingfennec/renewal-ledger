@@ -26,3 +26,14 @@ Migrations are numbered and reversible: `POST /api/admin/rollback` undoes the la
 
 ## Recurrence engine
 `backend/recurrence.py` is a pure module: `next_occurrence(rule, from_date)` and `upcoming(rule, from_date, count)` support `weekly`, `monthly`, `quarterly`, `annual`, `month-end:{monthly|quarterly|annual}`, and Nth-weekday forms like `monthly:3rd:monday`. Day-of-month rules clamp to month length (Jan 31 → Feb 28/29), leap-year Feb 29 rolls to Feb 28, and all math is date-only (DST-safe). Exposed via `POST /api/recurrence/next` and previewed on the dashboard. Tests: `backend/.venv/bin/python backend/test_recurrence.py` (27 tests).
+
+## Notice windows & escalation ladder
+`backend/notices.py` is a pure module for notice timing:
+
+- `notice_date(due, lead_days, basis, holidays)` — `basis="calendar"` subtracts plain days; `basis="business"` subtracts business days (weekends + holidays skipped). Either way the result is pulled back to the last business day, so a notice window never closes on a day nothing can be done.
+- `tier_for(today, due)` — inclusive boundaries: ≤7 days → `T-7`, ≤30 → `T-30`, ≤60 → `T-60`, beyond → `scheduled`, strictly past due → `overdue`.
+- `evaluate(...)` — combines both: due, notice date, days to due, business days to due, `notice_open`, tier key/label/action.
+
+Holidays come from the `holidays` table (migration 003, seeded with fixed-date Tunisian public holidays; movable religious dates are managed at runtime via `GET /api/holidays`). `obligations.notice_basis` selects the subtraction mode per obligation.
+
+API: `GET /api/obligations` returns `notice_date`, `tier`, `tier_label`, `tier_action`, `days_to_due`, `business_days_to_due`, `notice_open` per row; `GET /api/notice/ladder` returns per-tier counts; `GET /api/holidays` lists the calendar. Tests: `backend/.venv/bin/python backend/test_notices.py` (33 tests, incl. API field coverage).

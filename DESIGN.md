@@ -39,3 +39,6 @@ Dark surfaces are avoided; the ledger metaphor is light paper with confident gre
 - Backend: FastAPI + plain `sqlite3`, hand-rolled reversible migrations (`backend/migrations/`).
 - Frontend: React 18 + Vite, no UI framework — CSS custom properties from this file (`frontend/src/styles.css`).
 - Everything binds `0.0.0.0`; SPA proxies `/api` to the backend in dev.
+
+## Escalation ladder palette
+Tier colours are semantic, not decorative: `--tier-60` (green, planned), `--tier-30` (amber, approaching), `--tier-7` (orange, act now), `--overdue` (red). Ladder rungs and notice cards use a 4px left border in the tier colour plus a matching outlined badge; counts use tabular figures at display size.
