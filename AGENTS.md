@@ -9,7 +9,9 @@
 ## Module map
 | Path | Purpose |
 | --- | --- |
-| `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations, /api/recurrence/next, admin migrate/rollback |
+| `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations (GET), /api/recurrence/next, admin migrate/rollback |
+| `backend/crud.py` | POST/PATCH /api/obligations: validation (space, recurrence, lead, basis, status), append-only event log |
+| `backend/test_obligations.py` | 6 integration tests: create/list/patch + validation rejections |
 | `backend/db.py` | Connection (lock-serialized for concurrent threads) + migration runner (up/rollback) |
 | `backend/test_concurrency.py` | Regression: 8-thread parallel API requests must all return 200 |
 | `backend/recurrence.py` | Pure recurrence engine: weekly/monthly/quarterly/annual, Nth-weekday, month-end clamping, leap-year & year-rollover, DST-safe date math |
@@ -19,7 +21,8 @@
 | `backend/migrations/` | 001_init, 002_domain, 003_notice_windows (holidays + obligations.notice_basis) |
 | `backend/migration_test.py` | up/down/re-migrate preservation test |
 | `frontend/src/App.jsx` | Dashboard shell: health panel, ladder + notice sections, recurrence preview |
-| `frontend/src/NoticeBoard.jsx` | Escalation ladder rungs and per-obligation notice cards |
+| `frontend/src/NoticeBoard.jsx` | Escalation ladder rungs |
+| `frontend/src/Timeline.jsx` | Urgency-grouped timeline: create form, inline edit (due/lead/status) |
 | `frontend/src/styles.css` | Design tokens & layout |
 | `smoke_test.py` | Boots both servers, asserts health JSON + SPA + proxy |
 

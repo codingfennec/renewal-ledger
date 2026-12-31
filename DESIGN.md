@@ -42,3 +42,6 @@ Dark surfaces are avoided; the ledger metaphor is light paper with confident gre
 
 ## Escalation ladder palette
 Tier colours are semantic, not decorative: `--tier-60` (green, planned), `--tier-30` (amber, approaching), `--tier-7` (orange, act now), `--overdue` (red). Ladder rungs and notice cards use a 4px left border in the tier colour plus a matching outlined badge; counts use tabular figures at display size.
+
+## Obligation timeline
+The timeline is the primary workspace: urgency-grouped sections (overdue first) with a colored left rail per tier, a dashed ledger-green create form card on top, and per-card inline editors. Buttons stay ≥44px on mobile; tier headings pair Fraunces with a pill count.

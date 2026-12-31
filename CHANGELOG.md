@@ -8,3 +8,5 @@
 - run #44: Notice windows + escalation ladder — business-day math with a holiday table, calendar/business lead-time subtraction, T-60/T-30/T-7/overdue tiers, `notice_basis` column + `holidays` table (migration 003, reversible), notice fields on the obligations API, ladder + notice board UI, 33 unit/API tests
 - run #44: Concurrency fix — shared SQLite connection is now lock-serialized (`db.LockedConnection`); regression test `test_concurrency.py` hammers the API from 8 threads. Fixes intermittent 500s when FastAPI worker threads queried concurrently.
 - run #45: Notice windows + escalation ladder
+- run #46: Obligation CRUD + timeline UI — `POST/PATCH /api/obligations` with validation (space exists, recurrence parses, lead/basis/status sane) and append-only `obligation_events` logging; urgency-grouped timeline with create form and inline edit (due/lead/status); 6 integration tests; migration test extended to cover 003 rollback/re-apply
+- run #46: Obligation CRUD + timeline UI

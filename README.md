@@ -37,3 +37,8 @@ Migrations are numbered and reversible: `POST /api/admin/rollback` undoes the la
 Holidays come from the `holidays` table (migration 003, seeded with fixed-date Tunisian public holidays; movable religious dates are managed at runtime via `GET /api/holidays`). `obligations.notice_basis` selects the subtraction mode per obligation.
 
 API: `GET /api/obligations` returns `notice_date`, `tier`, `tier_label`, `tier_action`, `days_to_due`, `business_days_to_due`, `notice_open` per row; `GET /api/notice/ladder` returns per-tier counts; `GET /api/holidays` lists the calendar. Tests: `backend/.venv/bin/python backend/test_notices.py` (33 tests, incl. API field coverage).
+
+## Obligation CRUD & timeline
+`POST /api/obligations` creates an obligation (space must exist; recurrence rule is parsed and validated against the engine; `lead_days`, `notice_basis`, and `status` are checked) and appends a `created` row to the append-only `obligation_events` log. `PATCH /api/obligations/{id}` updates any subset of fields and logs `updated` / `status_changed` transitions. Both responses include the computed `notice_date`, tier, and days-to-due enrichment, so the timeline shows correct dates immediately.
+
+The dashboard timeline groups obligations by urgency tier (overdue → T-7 → T-30 → T-60 → scheduled). Each card shows due date, notice deadline, lead policy, and cost; an inline editor adjusts due date, lead time, and status, and a create form adds new obligations with a recurrence rule and lead time. Tests: `backend/.venv/bin/python backend/test_obligations.py` (6 integration tests).
