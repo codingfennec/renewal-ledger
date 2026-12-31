@@ -11,3 +11,5 @@
 - run #46: Obligation CRUD + timeline UI — `POST/PATCH /api/obligations` with validation (space exists, recurrence parses, lead/basis/status sane) and append-only `obligation_events` logging; urgency-grouped timeline with create form and inline edit (due/lead/status); 6 integration tests; migration test extended to cover 003 rollback/re-apply
 - run #46: Obligation CRUD + timeline UI
 - run #47: Obligation CRUD + timeline UI
+- run #50: State machine + append-only event log
+- run #51: Evidence-backed completion + supersession-safe rollup — `POST /api/obligations/{id}/evidence` (receipt/document/confirmation/photo, event-logged); closing an `evidence_required` obligation without evidence returns 422; contracts API gains a `rollup` field that ignores superseded children (regression tests for the rollup bug class); timeline evidence badges + attach form; 6 new tests (88 total)

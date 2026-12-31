@@ -64,6 +64,7 @@ function ObligationForm({ spaces, onCreated }) {
     recurrence: "annual",
     lead_days: 30,
     notice_basis: "calendar",
+    evidence_required: false,
     due_date: "",
   });
   const [busy, setBusy] = useState(false);
@@ -136,6 +137,11 @@ function ObligationForm({ spaces, onCreated }) {
         <span>Owner</span>
         <input value={form.owner} onChange={(e) => set("owner", e.target.value)} placeholder="Who is on it" />
       </label>
+      <label className="field checkbox">
+        <input type="checkbox" checked={form.evidence_required}
+          onChange={(e) => set("evidence_required", e.target.checked)} />
+        <span>Evidence required to close</span>
+      </label>
       <button type="submit" className="btn" disabled={busy}>
         {busy ? "Saving…" : "Add obligation"}
       </button>
@@ -152,6 +158,72 @@ const STATUS_LABELS = {
   completed: "Completed",
   superseded: "Superseded",
 };
+
+const EVIDENCE_KINDS = ["receipt", "document", "confirmation", "photo"];
+const EVIDENCE_LABELS = { receipt: "Receipt", document: "Document", confirmation: "Confirmation", photo: "Photo" };
+
+function EvidencePanel({ obligation }) {
+  const [items, setItems] = useState(null);
+  const [kind, setKind] = useState("receipt");
+  const [label, setLabel] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch(`/api/obligations/${obligation.id}/evidence`)
+      .then((r) => r.json())
+      .then(setItems)
+      .catch(() => setItems([]));
+  }, [obligation.id]);
+
+  async function add(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/obligations/${obligation.id}/evidence`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, label }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      setItems((prev) => [...(prev || []), data]);
+      setLabel("");
+    } catch (err) {
+      setError(String(err.message || err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const count = items ? items.length : 0;
+  const missing = obligation.evidence_required && count === 0 &&
+    ["active", "blocked", "deferred"].includes(obligation.status);
+
+  return (
+    <div className="evidence-panel">
+      <span className={`badge evidence-badge ${missing ? "evidence-missing" : ""}`}>
+        {obligation.evidence_required
+          ? (count ? `Evidence: ${count} ✓` : "Evidence required")
+          : "Evidence optional"}
+      </span>
+      {obligation.status !== "superseded" && (
+        <form className="evidence-add" onSubmit={add}>
+          <select aria-label="Evidence type" value={kind} onChange={(e) => setKind(e.target.value)}>
+            {EVIDENCE_KINDS.map((k) => <option key={k} value={k}>{EVIDENCE_LABELS[k]}</option>)}
+          </select>
+          <input aria-label="Evidence label" value={label} onChange={(e) => setLabel(e.target.value)}
+            placeholder="e.g. Renewal invoice #TN-2211" />
+          <button type="submit" className="btn ghost small" disabled={busy || !label.trim()}>
+            Attach
+          </button>
+        </form>
+      )}
+      {error && <div className="error-box form-error">{error}</div>}
+    </div>
+  );
+}
 
 function InlineEdit({ obligation, onSaved }) {
   const [open, setOpen] = useState(false);
@@ -248,6 +320,7 @@ function ObligationCard({ obligation, onChanged }) {
         <p className="notice-action">{obligation.tier_action}</p>
         <InlineEdit obligation={obligation} onSaved={onChanged} />
       </div>
+      <EvidencePanel obligation={obligation} />
     </li>
   );
 }

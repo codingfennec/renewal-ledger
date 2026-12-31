@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from notices import BASIS_OPTIONS, evaluate
 from recurrence import RecurrenceError, next_occurrence
+from evidence import enforce_evidence_gate
 from state import LEGAL_TRANSITIONS, STATUSES, append_event, next_statuses, transition_error
 
 router = APIRouter(prefix="/api/obligations")
@@ -176,6 +177,7 @@ def patch_obligation(obligation_id: int, body: ObligationPatch):
     if body.superseded_by_id is not None:
         data["superseded_by_id"] = int(body.superseded_by_id)
     _validate_status_change(existing, data, body)
+    enforce_evidence_gate(conn, existing, data.get("status", existing["status"]))
     if not data:
         raise HTTPException(status_code=422, detail="No valid fields to update")
     sets = ", ".join(f"{k} = ?" for k in data)

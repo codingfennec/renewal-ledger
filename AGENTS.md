@@ -10,8 +10,13 @@
 | Path | Purpose |
 | --- | --- |
 | `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations (GET), /api/recurrence/next, admin migrate/rollback |
-| `backend/crud.py` | POST/PATCH /api/obligations: validation (space, recurrence, lead, basis, status), append-only event log |
+| `backend/crud.py` | POST/PATCH /api/obligations: validation (space, recurrence, lead, basis, status), append-only event log, evidence gate on closure |
+| `backend/state.py` | Lifecycle state machine: legal transitions + append-only event log |
+| `backend/evidence.py` | Evidence kinds (receipt/document/confirmation/photo), POST /evidence, 422 gate on evidence_required closure |
+| `backend/rollup.py` | Supersession-safe parent rollup: superseded children ignored, contract rollup enrichment |
 | `backend/test_obligations.py` | 6 integration tests: create/list/patch + validation rejections |
+| `backend/test_state_machine.py` | Lifecycle transition tests (legal/illegal, event log) |
+| `backend/test_evidence_rollup.py` | 6 tests: evidence-gated closure 422 + supersession-safe rollup regression |
 | `backend/db.py` | Connection (lock-serialized for concurrent threads) + migration runner (up/rollback) |
 | `backend/test_concurrency.py` | Regression: 8-thread parallel API requests must all return 200 |
 | `backend/recurrence.py` | Pure recurrence engine: weekly/monthly/quarterly/annual, Nth-weekday, month-end clamping, leap-year & year-rollover, DST-safe date math |

@@ -9,8 +9,10 @@ from pydantic import BaseModel
 
 from crud import router as crud_router
 from db import connect, migrate, rollback
+from evidence import router as evidence_router
 from notices import TIERS, evaluate
 from recurrence import RecurrenceError, upcoming
+from rollup import enrich_contracts
 
 DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "ledger.db"))
 
@@ -28,6 +30,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Renewal Ledger API", version="0.1.0", lifespan=lifespan)
 app.include_router(crud_router)
+app.include_router(evidence_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -126,7 +129,7 @@ def list_contracts(space_id: int | None = None):
         rows = conn.execute("SELECT * FROM contracts WHERE space_id = ? ORDER BY id", (space_id,)).fetchall()
     else:
         rows = conn.execute("SELECT * FROM contracts ORDER BY id").fetchall()
-    return [dict(r) for r in rows]
+    return enrich_contracts(conn, rows)
 
 
 @app.get("/api/obligations/{obligation_id}/events")

@@ -556,3 +556,23 @@ table.ledger td {
 .row-edit .field span { font-size: 13px; color: var(--ink-soft); }
 .row-edit-actions { display: flex; gap: 8px; flex-basis: 100%; }
 .row-edit-btn { margin-top: 10px; }
+
+/* Evidence-backed completion */
+.evidence-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.evidence-badge { font-size: 12px; }
+.evidence-missing { color: var(--overdue); border-color: var(--overdue); }
+
+.evidence-add { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 260px; min-width: 0; }
+.evidence-add select, .evidence-add input { min-height: 40px; min-width: 0; flex: 1 1 120px; }
+
+.field.checkbox { flex-direction: row; align-items: center; gap: 8px; }
+.field.checkbox input { width: 20px; height: 20px; min-height: 20px; accent-color: var(--ledger); }
