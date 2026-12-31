@@ -45,3 +45,6 @@ Tier colours are semantic, not decorative: `--tier-60` (green, planned), `--tier
 
 ## Obligation timeline
 The timeline is the primary workspace: urgency-grouped sections (overdue first) with a colored left rail per tier, a dashed ledger-green create form card on top, and per-card inline editors. Buttons stay ≥44px on mobile; tier headings pair Fraunces with a pill count.
+
+## Import & export panel
+The CSV import panel reuses existing tokens: hairline-bordered mapping grid (auto-fit columns, 44px selects), ghost button for the file picker, ledger-green result badges (import count) vs overdue red (rejected count), and a compact `table.ledger` for per-row errors. Export downloads sit in one wrapping row with a horizon select — no new colors, no new type sizes.

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import AuthGate, { UserBadge } from "./AuthGate.jsx";
 import { NoticeLadder } from "./NoticeBoard.jsx";
 import Timeline from "./Timeline.jsx";
+import ImportExport from "./ImportExport.jsx";
 
 function HealthPanel() {
   const [state, setState] = useState({ loading: true });
@@ -114,6 +115,7 @@ function RecurrencePreview() {
 }
 
 export default function App() {
+  const [timelineKey, setTimelineKey] = useState(0);
   return (
     <AuthGate>
       {(user, { signOut }) => (
@@ -149,8 +151,17 @@ export default function App() {
                 Every obligation grouped by urgency tier, with its computed due date and
                 notice deadline. Add or edit an obligation and the timeline refreshes.
               </p>
-              <Timeline canWrite={user.role !== "viewer"}
+              <Timeline key={timelineKey} canWrite={user.role !== "viewer"}
                 userSpaceId={user.role === "owner" ? null : user.space_id} />
+            </section>
+            <section className="card" style={{ marginTop: 16 }}>
+              <h2 className="card-title">Import &amp; export</h2>
+              <p className="card-note">
+                Bulk-load obligations from a CSV spreadsheet, or take the ledger with you
+                via calendar and report downloads.
+              </p>
+              <ImportExport canWrite={user.role !== "viewer"}
+                onChanged={() => setTimelineKey((k) => k + 1)} />
             </section>
             <section className="card" style={{ marginTop: 16 }}>
               <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: 20 }}>

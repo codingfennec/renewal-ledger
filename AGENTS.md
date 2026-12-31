@@ -28,11 +28,14 @@
 | `backend/test_recurrence.py` | 27 unit tests for the recurrence engine |
 | `backend/migrations/` | 001_init, 002_domain, 003_notice_windows (holidays + obligations.notice_basis), 004_auth (users) |
 | `backend/migration_test.py` | up/down/re-migrate preservation test |
+| `backend/importer.py` | CSV import (`/api/import/preview`, `/api/import/obligations`: column mapping + per-row errors) + ICS/CSV export (`/api/export/ics`, `/api/export/csv`); named `importer` to avoid shadowing stdlib `io` |
+| `backend/test_import_export.py` | 8 tests: 50-row/3-bad import, mapping override, viewer 403, ICS DTSTART/DTEND, horizon, CSV scope |
 | `frontend/src/App.jsx` | Dashboard shell: auth gate wrapper, health panel, ladder + notice sections, recurrence preview |
 | `frontend/src/AuthGate.jsx` | Login/signup gate, session bootstrap (/api/auth/me), user badge + sign-out |
 | `frontend/src/NoticeBoard.jsx` | Escalation ladder rungs |
 | `frontend/src/Timeline.jsx` | Urgency-grouped timeline: create form, inline edit (due/lead/status) |
 | `frontend/src/EventLog.jsx` | Collapsible per-obligation audit trail (append-only events) |
+| `frontend/src/ImportExport.jsx` | CSV import (file → preview → mapping grid → per-row error table) + ICS/CSV export downloads |
 | `frontend/src/styles.css` | Design tokens & layout |
 | `smoke_test.py` | Boots both servers, asserts health JSON + SPA + proxy |
 

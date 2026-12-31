@@ -43,6 +43,15 @@ API: `GET /api/obligations` returns `notice_date`, `tier`, `tier_label`, `tier_a
 
 The dashboard timeline groups obligations by urgency tier (overdue → T-7 → T-30 → T-60 → scheduled). Each card shows due date, notice deadline, lead policy, and cost; an inline editor adjusts due date, lead time, and status, and a create form adds new obligations with a recurrence rule and lead time. Tests: `backend/.venv/bin/python backend/test_obligations.py` (6 integration tests).
 
+## CSV import & ICS/CSV export
+`backend/importer.py` (named to avoid shadowing the stdlib `io` module) handles bulk data movement:
+
+- **Import** — `POST /api/import/preview` parses a CSV header and suggests a column mapping via synonym matching (title/name, due date/deadline/expiry, recurrence/frequency, lead/notice days, cost/price…). `POST /api/import/obligations` accepts the file plus an optional `mapping_json` override; every row is validated independently (title, ISO due date, recurrence rule, non-negative lead, numeric cost, draft/active status, evidence flag, space access) and bad rows are reported with row number, field, value and reason — valid rows import, nothing is silently dropped. Write roles only (viewer → 403). The dashboard panel walks file → preview → mapping grid → import result with a per-row error table.
+- **ICS export** — `GET /api/export/ics?days=N` emits all-day `VEVENT`s for active/blocked/deferred obligations due within the horizon: `DTSTART` on the due date, `DTEND` the next day.
+- **CSV export** — `GET /api/export/csv` returns a flat report of every obligation in the caller's space scope.
+
+Tests: `backend/.venv/bin/python backend/test_import_export.py` (8 tests incl. the acceptance case: a 50-row CSV with 3 bad rows imports 47 and reports exactly those 3; ICS DTSTART/DTEND parse check).
+
 ## Evidence-backed completion & supersession-safe rollup
 Obligations can be flagged `evidence_required`. Closing one (status → `completed`) without at least one evidence row is rejected with **422** and a reason — self-report-only closure is impossible. Evidence kinds: `receipt`, `document`, `confirmation`, `photo`. `POST /api/obligations/{id}/evidence` attaches evidence (append-only, logged as `evidence_added` in the event log); `GET /api/obligations/{id}/evidence` lists it. Timeline cards show an evidence badge and an inline attach form.
 

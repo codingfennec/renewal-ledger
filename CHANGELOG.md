@@ -18,3 +18,4 @@
 - run #53: Auth — bcrypt-hashed passwords (no plaintext), HMAC-signed session cookie with `SESSION_SECRET` read from env (server refuses to boot without it), roles owner/staff/viewer, per-space isolation enforced on every route, login/signup gate UI + user badge + viewer read-only mode, demo seed owner, 12 auth tests (100 total)
 - run #53: Auth, hashed passwords, roles, env secrets
 - run #54: Auth, hashed passwords, roles, env secrets
+- run #55: CSV import + ICS/CSV export — column-mapping import with per-row validation errors (50-row/3-bad acceptance case: 47 in, 3 reported), preview endpoint, ICS all-day VEVENT export (correct DTSTART/DTEND), CSV report export honoring space scope; UI import/export panel; 8 tests (108 total). Fixed: `io.py` shadowed stdlib `io` (renamed `importer.py`); ICS description date precedence bug.
