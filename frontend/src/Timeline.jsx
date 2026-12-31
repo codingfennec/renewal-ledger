@@ -144,11 +144,21 @@ function ObligationForm({ spaces, onCreated }) {
   );
 }
 
+const STATUS_LABELS = {
+  draft: "Draft",
+  active: "Active",
+  blocked: "Blocked",
+  deferred: "Deferred (expiring)",
+  completed: "Completed",
+  superseded: "Superseded",
+};
+
 function InlineEdit({ obligation, onSaved }) {
   const [open, setOpen] = useState(false);
   const [due, setDue] = useState(obligation.due_date);
   const [lead, setLead] = useState(obligation.lead_days);
   const [status, setStatus] = useState(obligation.status);
+  const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -158,6 +168,9 @@ function InlineEdit({ obligation, onSaved }) {
     );
   }
 
+  const statusChanged = status !== obligation.status;
+  const options = [obligation.status, ...(obligation.next_statuses || [])];
+
   async function save(e) {
     e.preventDefault();
     setBusy(true);
@@ -166,7 +179,7 @@ function InlineEdit({ obligation, onSaved }) {
       const res = await fetch(`/api/obligations/${obligation.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ due_date: due, lead_days: Number(lead), status }),
+        body: JSON.stringify({ due_date: due, lead_days: Number(lead), status, reason }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
@@ -192,13 +205,22 @@ function InlineEdit({ obligation, onSaved }) {
       <label className="field">
         <span>Status</span>
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          {["draft", "active", "blocked", "deferred", "completed"].map((s) => (
-            <option key={s} value={s}>{s}</option>
+          {options.map((s) => (
+            <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>
           ))}
         </select>
       </label>
+      {statusChanged && (
+        <label className="field wide">
+          <span>Reason for transition</span>
+          <input required value={reason} onChange={(e) => setReason(e.target.value)}
+            placeholder="e.g. Insurer quote pending" />
+        </label>
+      )}
       <div className="obl-edit-actions">
-        <button type="submit" className="btn" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+        <button type="submit" className="btn" disabled={busy || (statusChanged && !reason.trim())}>
+          {busy ? "Saving…" : "Save"}
+        </button>
         <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Cancel</button>
       </div>
       {error && <div className="error-box form-error">{error}</div>}
@@ -211,7 +233,10 @@ function ObligationCard({ obligation, onChanged }) {
     <li className={`notice ${TIER_TONE[obligation.tier]}`}>
       <div className="notice-top">
         <span className="notice-title">{obligation.title}</span>
-        <span className="badge">{obligation.tier_label}</span>
+        <span className="row-badges">
+          <span className="badge status-badge">{STATUS_LABELS[obligation.status] || obligation.status}</span>
+          <span className="badge">{obligation.tier_label}</span>
+        </span>
       </div>
       <dl className="notice-meta">
         <div><dt>Due</dt><dd>{formatDate(obligation.due_date)}</dd></div>

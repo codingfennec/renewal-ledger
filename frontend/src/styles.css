@@ -319,6 +319,9 @@ table.ledger td {
 .notice.tier-30 .badge { color: var(--tier-30); }
 .notice.tier-60 .badge { color: var(--tier-60); }
 
+.row-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.status-badge { color: var(--ink-soft); border-style: dashed; }
+
 .notice-meta {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
