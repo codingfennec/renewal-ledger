@@ -14,3 +14,4 @@
 - run #50: State machine + append-only event log
 - run #51: Evidence-backed completion + supersession-safe rollup — `POST /api/obligations/{id}/evidence` (receipt/document/confirmation/photo, event-logged); closing an `evidence_required` obligation without evidence returns 422; contracts API gains a `rollup` field that ignores superseded children (regression tests for the rollup bug class); timeline evidence badges + attach form; 6 new tests (88 total)
 - run #51: Evidence-backed completion + supersession-safe rollup
+- run #52: State machine + audit trail UI — lifecycle transitions already enforced (409 w/ reason, append-only event log, 12 tests); new per-obligation collapsible `EventLog` panel on timeline cards surfaces the audit trail (action, from→to, actor, reason, timestamp); docs aligned

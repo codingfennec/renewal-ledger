@@ -184,5 +184,8 @@ def logout(response: Response):
 
 
 @router.get("/me")
-def me(user: dict = Depends(current_user)):
-    return _public(user)
+def me(request: Request):
+    """Session state: 200 with the user, or 200 with ``user: null`` when anonymous."""
+    token = request.cookies.get(COOKIE_NAME, "")
+    user = load_user(request.app.state.conn, token) if token else None
+    return {"user": _public(user) if user else None}

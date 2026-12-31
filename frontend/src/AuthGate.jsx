@@ -104,29 +104,28 @@ export default function AuthGate({ children }) {
 
   useEffect(() => {
     fetch("/api/auth/me")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((user) => setState({ loading: false, user }))
+      .then((r) => r.json())
+      .then((d) => setState({ loading: false, user: d.user }))
       .catch(() => setState({ loading: false, user: null }));
   }, []);
 
+  const signOut = async () => {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    setState({ loading: false, user: null });
+  };
+
   if (state.loading) return <p className="muted">Checking your session…</p>;
-  if (!state.user) return <AuthCard onSignedIn={setState} />;
-  return children(state.user);
+  if (!state.user) return <AuthCard onSignedIn={(user) => setState({ loading: false, user })} />;
+  return children(state.user, { signOut });
 }
 
 export function UserBadge({ user, onSignedOut }) {
-  const [busy, setBusy] = useState(false);
-  async function logout() {
-    setBusy(true);
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-    onSignedOut();
-  }
   return (
     <span className="user-badge">
       <span className="badge role-badge" title={`Signed in as ${user.username}`}>
         {user.username} · {ROLE_LABELS[user.role] || user.role}
       </span>
-      <button type="button" className="btn ghost small" onClick={logout} disabled={busy}>
+      <button type="button" className="btn ghost small" onClick={onSignedOut}>
         Sign out
       </button>
     </span>

@@ -577,6 +577,34 @@ table.ledger td {
 .field.checkbox { flex-direction: row; align-items: center; gap: 8px; }
 .field.checkbox input { width: 20px; height: 20px; min-height: 20px; accent-color: var(--ledger); }
 
+/* Audit trail (append-only event log) */
+.event-log { margin-top: 8px; }
+.event-log summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-soft);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.event-log summary:hover { color: var(--ledger); }
+.event-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.event-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 13px; }
+.event-when { color: var(--ink-soft); font-variant-numeric: tabular-nums; min-width: 90px; }
+.event-action { font-weight: 600; }
+.event-transition { color: var(--ledger); font-family: var(--font-mono, monospace); font-size: 12px; }
+.event-actor { color: var(--ink-soft); }
+.event-reason { flex-basis: 100%; color: var(--ink-soft); font-style: italic; }
+.muted.small { font-size: 13px; }
+
 /* ---- Auth gate ---- */
 .auth-card {
   max-width: 420px;

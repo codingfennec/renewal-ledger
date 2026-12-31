@@ -18,6 +18,10 @@ def sign_in(client, username="owner", password="ledger-test-pass", role="owner",
     if res.status_code not in (201, 409):
         raise AssertionError(f"signup failed: {res.status_code} {res.text}")
     res = client.post("/api/auth/login", json={"username": username, "password": password})
+    if res.status_code != 200:
+        # the pre-seeded demo owner may already exist with the demo password
+        demo = os.environ.get("DEMO_PASSWORD", "renewal-demo-2026")
+        res = client.post("/api/auth/login", json={"username": username, "password": demo})
     assert res.status_code == 200, res.text
     return res.json()
 

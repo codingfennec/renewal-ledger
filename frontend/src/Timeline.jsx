@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import EventLog from "./EventLog";
 
 const TIER_ORDER = ["overdue", "T-7", "T-30", "T-60", "scheduled"];
 const TIER_LABELS = {
@@ -322,6 +323,7 @@ function ObligationCard({ obligation, onChanged, canWrite }) {
                   : <span className="badge">read-only</span>}
       </div>
       <EvidencePanel obligation={obligation} canWrite={canWrite} />
+      <EventLog obligationId={obligation.id} />
     </li>
   );
 }

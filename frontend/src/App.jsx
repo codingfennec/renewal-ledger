@@ -116,13 +116,13 @@ function RecurrencePreview() {
 export default function App() {
   return (
     <AuthGate>
-      {(user) => (
+      {(user, { signOut }) => (
         <>
           <header className="topbar">
             <div className="wordmark">
               <span className="mark" /> Renewal Ledger
             </div>
-            <UserBadge user={user} onSignedOut={() => window.location.reload()} />
+            <UserBadge user={user} onSignedOut={signOut} />
           </header>
           <main>
             <h1>Dashboard</h1>

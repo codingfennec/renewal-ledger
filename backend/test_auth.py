@@ -50,7 +50,7 @@ class Auth(unittest.TestCase):
 
     def test_login_success_and_me(self):
         sign_in(self.client, username="manager", password=PASSWORD, role="staff", space_id=1)
-        me = self.client.get("/api/auth/me").json()
+        me = self.client.get("/api/auth/me").json()["user"]
         self.assertEqual(me["username"], "manager")
         self.assertEqual(me["role"], "staff")
         self.assertEqual(me["space_id"], 1)
@@ -73,13 +73,15 @@ class Auth(unittest.TestCase):
     def test_unauthenticated_requests_rejected_with_401(self):
         anon = TestClient(self.client.app)
         self.assertEqual(anon.get("/api/obligations").status_code, 401)
-        self.assertEqual(anon.get("/api/auth/me").status_code, 401)
+        me = anon.get("/api/auth/me")
+        self.assertEqual(me.status_code, 200)
+        self.assertIsNone(me.json()["user"])
         self.assertEqual(anon.post("/api/obligations", json=self._obligation_body()).status_code, 401)
 
     def test_tampered_session_cookie_rejected(self):
         anon = TestClient(self.client.app)
         anon.cookies.set("ledger_session", "bogus.payload")
-        self.assertEqual(anon.get("/api/auth/me").status_code, 401)
+        self.assertEqual(anon.get("/api/auth/me").json()["user"], None)
         self.assertEqual(anon.get("/api/obligations").status_code, 401)
 
     def test_viewer_can_read_own_space(self):
@@ -101,7 +103,7 @@ class Auth(unittest.TestCase):
         self.assertEqual(
             self.client.post(f"/api/obligations/{oid}/evidence",
                              json={"kind": "receipt", "label": "receipt"}).status_code, 403)
-        self.assertEqual(self.client.get("/api/auth/me").json()["role"], "viewer")
+        self.assertEqual(self.client.get("/api/auth/me").json()["user"]["role"], "viewer")
 
     def test_staff_mutates_own_space_only(self):
         sign_in(self.client, username="staff1", password=PASSWORD, role="staff", space_id=1)

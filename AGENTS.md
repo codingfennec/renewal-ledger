@@ -28,6 +28,7 @@
 | `frontend/src/App.jsx` | Dashboard shell: health panel, ladder + notice sections, recurrence preview |
 | `frontend/src/NoticeBoard.jsx` | Escalation ladder rungs |
 | `frontend/src/Timeline.jsx` | Urgency-grouped timeline: create form, inline edit (due/lead/status) |
+| `frontend/src/EventLog.jsx` | Collapsible per-obligation audit trail (append-only events) |
 | `frontend/src/styles.css` | Design tokens & layout |
 | `smoke_test.py` | Boots both servers, asserts health JSON + SPA + proxy |
 
