@@ -79,6 +79,10 @@ def main():
             assert {t["key"] for t in ladder["tiers"]} == {
                 "overdue", "T-7", "T-30", "T-60", "scheduled",
             }, ladder
+        with api.open(f"http://127.0.0.1:{PORT}/api/analytics/overview", timeout=10) as r:
+            an = json.loads(r.read())
+            assert len(an["density"]) == 12 and len(an["forecast"]["months"]) == 12, an
+            assert {"risk", "completion"} <= set(an), an
         # unauthenticated data access must be rejected
         try:
             urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/obligations", timeout=10)
@@ -86,7 +90,7 @@ def main():
             return 1
         except urllib.error.HTTPError as e:
             assert e.code == 401, e.code
-        print("SMOKE OK: health JSON + SPA + proxy + auth gate + notice fields")
+        print("SMOKE OK: health JSON + SPA + proxy + auth gate + notice fields + analytics overview")
         return 0
     finally:
         import signal as _s

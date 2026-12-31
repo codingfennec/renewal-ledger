@@ -124,12 +124,15 @@ function ForecastChart({ forecast }) {
   return (
     <div>
       <div className="forecast-bars">
-        {forecast.months.map((m) => (
-          <div key={m.month} className="forecast-col" title={`${monthLabel(m.month)}: ${fmtCents(m.cents)}`}>
-            <div className="forecast-bar" style={{ height: `${Math.max(2, (m.cents / max) * 100)}%` }} />
-            <span className="forecast-month">{monthLabel(m.month)}</span>
-          </div>
-        ))}
+        {forecast.months.map((m) => {
+          const [y, mo] = m.month.split("-");
+          return (
+            <div key={m.month} className="forecast-col" title={`${monthLabel(m.month)}: ${fmtCents(m.cents)}`}>
+              <div className="forecast-bar" style={{ height: `${Math.max(2, (m.cents / max) * 100)}%` }} />
+              <span className="forecast-month">{MONTHS[Number(mo) - 1]}<span className="yr"> {y.slice(2)}</span></span>
+            </div>
+          );
+        })}
       </div>
       <p className="muted forecast-total">
         Projected spend over the next 12 months: <strong>{fmtCents(forecast.total_cents)}</strong>

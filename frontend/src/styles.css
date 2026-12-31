@@ -905,6 +905,11 @@ table.ledger td {
 }
 
 .forecast-month { font-size: 10px; color: var(--ink-soft); white-space: nowrap; }
+.forecast-month .yr { display: none; }
+
+@media (min-width: 600px) {
+  .forecast-month .yr { display: inline; }
+}
 
 .forecast-total { margin: 8px 0 0; font-size: 14px; }
 
@@ -927,4 +932,42 @@ table.ledger td {
   .density-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .forecast-month { font-size: 9px; }
   .risk-panel .field { max-width: none; }
+}
+
+/* ---- Consolidated control styling (auth form was previously unstyled) ---- */
+.auth-form .field { display: flex; flex-direction: column; gap: 4px; }
+.auth-form .field span { font-size: 13px; color: var(--ink-soft); }
+
+.auth-form input,
+.auth-form select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  width: 100%;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ledger);
+  outline-offset: 2px;
+}
+
+/* Mobile: every touch control reaches 44px (overrides .btn.small / 40px selects) */
+@media (max-width: 480px) {
+  .btn, .btn.small { min-height: 44px; }
+  .evidence-add select, .evidence-add input { min-height: 44px; }
+  select,
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  input[type="email"] { min-height: 44px; }
+  .field.checkbox { min-height: 44px; }
+  .analytics > * { min-width: 0; }
 }
