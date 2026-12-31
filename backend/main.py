@@ -7,6 +7,14 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from analytics import (
+    UNFINISHED_STATUSES,
+    _date_part,
+    completion_stats,
+    cost_forecast,
+    deadline_density,
+    lapse_risk,
+)
 from auth import (
     check_space,
     current_user,
@@ -219,6 +227,58 @@ def notice_ladder(space_id: int | None = None, user: dict = Depends(current_user
             {"key": t["key"], "label": t["label"], "action": t["action"], "count": counts[t["key"]]}
             for t in TIERS
         ],
+    }
+
+
+@app.get("/api/analytics/overview")
+def analytics_overview(space_id: int | None = None, user: dict = Depends(current_user)):
+    """All analytics in one payload: lapse risk, density, forecast, completion."""
+    conn = app.state.conn
+    today = date.today()
+    scope = scope_space(user, space_id)
+    if scope is not None:
+        rows = [dict(r) for r in conn.execute(
+            "SELECT * FROM obligations WHERE space_id = ?", (scope,)).fetchall()]
+    else:
+        rows = [dict(r) for r in conn.execute("SELECT * FROM obligations").fetchall()]
+
+    evidence_counts = {
+        r["obligation_id"]: r["n"]
+        for r in conn.execute(
+            "SELECT obligation_id, COUNT(*) AS n FROM evidence GROUP BY obligation_id"
+        ).fetchall()
+    }
+    last_event = {
+        r["obligation_id"]: r["last"]
+        for r in conn.execute(
+            "SELECT obligation_id, MAX(created_at) AS last FROM obligation_events "
+            "GROUP BY obligation_id"
+        ).fetchall()
+    }
+    last_activity = {}
+    for r in rows:
+        created = _date_part(r["created_at"])
+        last = _date_part(last_event.get(r["id"]))
+        last_activity[r["id"]] = max(d for d in (created, last) if d) if (created or last) else None
+
+    unfinished = [r for r in rows if r["status"] in UNFINISHED_STATUSES]
+    risk = sorted(
+        (
+            lapse_risk(
+                r, today,
+                evidence_missing=bool(r["evidence_required"]) and not evidence_counts.get(r["id"]),
+            )
+            for r in unfinished
+        ),
+        key=lambda x: x["score"],
+        reverse=True,
+    )
+    return {
+        "today": today.isoformat(),
+        "risk": risk,
+        "density": deadline_density(rows, today),
+        "forecast": cost_forecast(rows, today),
+        "completion": completion_stats(rows, last_activity, today),
     }
 
 
