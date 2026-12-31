@@ -9,11 +9,13 @@
 ## Module map
 | Path | Purpose |
 | --- | --- |
-| `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations, admin migrate/rollback |
+| `backend/main.py` | Routes: /api/health, /api/spaces, /api/obligations, /api/recurrence/next, admin migrate/rollback |
 | `backend/db.py` | Connection + migration runner (up/rollback) |
+| `backend/recurrence.py` | Pure recurrence engine: weekly/monthly/quarterly/annual, Nth-weekday, month-end clamping, leap-year & year-rollover, DST-safe date math |
+| `backend/test_recurrence.py` | 27 unit tests for the recurrence engine |
 | `backend/migrations/` | 001_init (spaces + obligations), 002_domain (parties, contracts, obligation_events, evidence + seed fixtures) |
 | `backend/migration_test.py` | up/down/re-migrate preservation test |
-| `frontend/src/App.jsx` | Dashboard: health panel + obligations table |
+| `frontend/src/App.jsx` | Dashboard: health panel, obligations table, recurrence preview |
 | `frontend/src/styles.css` | Design tokens & layout |
 | `smoke_test.py` | Boots both servers, asserts health JSON + SPA + proxy |
 

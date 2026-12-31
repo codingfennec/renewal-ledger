@@ -96,6 +96,65 @@ function Obligations() {
   );
 }
 
+const RULE_PRESETS = [
+  { value: "monthly", label: "Monthly (same day)" },
+  { value: "quarterly", label: "Quarterly" },
+  { value: "annual", label: "Annual" },
+  { value: "month-end:monthly", label: "Month-end" },
+  { value: "monthly:3rd:monday", label: "3rd Monday" },
+  { value: "quarterly:2nd:friday", label: "2nd Friday of quarter end" },
+  { value: "annual:1st:tuesday", label: "1st Tuesday of year" },
+];
+
+function RecurrencePreview() {
+  const [rule, setRule] = useState("monthly:3rd:monday");
+  const [fromDate, setFromDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [state, setState] = useState({ loading: false });
+
+  async function compute() {
+    setState({ loading: true });
+    try {
+      const res = await fetch("/api/recurrence/next", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rule, from_date: fromDate, count: 5 }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      setState({ loading: false, dates: data.dates });
+    } catch (err) {
+      setState({ loading: false, error: String(err.message || err) });
+    }
+  }
+
+  return (
+    <div className="recurrence">
+      <label className="field">
+        <span>Rule</span>
+        <select value={rule} onChange={(e) => setRule(e.target.value)}>
+          {RULE_PRESETS.map((p) => (
+            <option key={p.value} value={p.value}>{p.label}</option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span>From</span>
+        <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+      </label>
+      <button type="button" className="btn" onClick={compute}>Next 5 dates</button>
+      {state.loading && <p className="muted">Computing…</p>}
+      {state.error && <div className="error-box">{state.error}</div>}
+      {state.dates && (
+        <ul className="date-list">
+          {state.dates.map((d) => (
+            <li key={d}>{new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" })}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <>
@@ -119,6 +178,15 @@ export default function App() {
             Upcoming obligations
           </h2>
           <Obligations />
+        </section>
+        <section className="card" style={{ marginTop: 16 }}>
+          <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: 20 }}>
+            Recurrence preview
+          </h2>
+          <p className="muted" style={{ marginTop: 0 }}>
+            See how the recurrence engine resolves a rule into concrete due dates.
+          </p>
+          <RecurrencePreview />
         </section>
       </main>
     </>

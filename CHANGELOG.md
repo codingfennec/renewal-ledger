@@ -2,3 +2,5 @@
 
 - run #41: DESIGN.md + runnable vertical slice
 - run #42: domain schema — parties, contracts, obligation_events, evidence; obligations extended with contract/supersession/period columns; idempotent seed fixtures; migration up/down + preservation test; parties/contracts/events/evidence API routes; schema documented in README
+- run #42: Domain schema + reversible migrations
+- run #43: Recurrence engine — pure module (`backend/recurrence.py`) computing weekly/monthly/quarterly/annual, Nth-weekday, and month-end occurrences with month-length clamping (Jan 31 → Feb 28/29), leap-year Feb 29, year rollover, and DST-safe date-only arithmetic; 27 unit tests; `POST /api/recurrence/next` route + dashboard recurrence preview card

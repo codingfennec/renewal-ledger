@@ -1,11 +1,14 @@
 """Renewal Ledger API — health, spaces, obligations, parties, contracts, events, evidence."""
 import os
 from contextlib import asynccontextmanager
+from datetime import date
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from db import connect, migrate, rollback
+from recurrence import RecurrenceError, upcoming
 
 DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), "ledger.db"))
 
@@ -52,6 +55,25 @@ def health():
 def list_spaces():
     rows = app.state.conn.execute("SELECT * FROM spaces ORDER BY id").fetchall()
     return [dict(r) for r in rows]
+
+
+class RecurrenceRequest(BaseModel):
+    rule: str
+    from_date: str  # ISO date
+    count: int = 5
+
+
+@app.post("/api/recurrence/next")
+def recurrence_next(req: RecurrenceRequest):
+    try:
+        start = date.fromisoformat(req.from_date)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="from_date must be an ISO date (YYYY-MM-DD)")
+    try:
+        dates = upcoming(req.rule, start, req.count)
+    except RecurrenceError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {"rule": req.rule, "from_date": start.isoformat(), "dates": dates}
 
 
 @app.get("/api/obligations")

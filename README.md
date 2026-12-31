@@ -23,3 +23,6 @@ python3 smoke_test.py # boots both, asserts health + SPA + proxy
 - `evidence` — receipts/documents/confirmations/photos backing a closure (002).
 
 Migrations are numbered and reversible: `POST /api/admin/rollback` undoes the latest one; re-migrating preserves existing rows (seeds are idempotent). Test: `backend/.venv/bin/python backend/migration_test.py`.
+
+## Recurrence engine
+`backend/recurrence.py` is a pure module: `next_occurrence(rule, from_date)` and `upcoming(rule, from_date, count)` support `weekly`, `monthly`, `quarterly`, `annual`, `month-end:{monthly|quarterly|annual}`, and Nth-weekday forms like `monthly:3rd:monday`. Day-of-month rules clamp to month length (Jan 31 → Feb 28/29), leap-year Feb 29 rolls to Feb 28, and all math is date-only (DST-safe). Exposed via `POST /api/recurrence/next` and previewed on the dashboard. Tests: `backend/.venv/bin/python backend/test_recurrence.py` (27 tests).
