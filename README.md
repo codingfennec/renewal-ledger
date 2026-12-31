@@ -63,3 +63,13 @@ Status changes follow `draft → active → blocked → deferred (expiring) → 
 
 ## Auth & permissions
 Passwords are bcrypt-hashed (migration 004 adds `users`; nothing is stored in plaintext). Sessions are HMAC-SHA256-signed cookies whose secret comes from the `SESSION_SECRET` env var — the server refuses to start without it (`start.sh` generates and persists one if unset). Roles: **owner** (all spaces, full rights, owns migrations), **staff** (mutate + read within their space), **viewer** (read-only within their space). Per-space isolation is enforced on every route: staff/viewer are scoped to their own `space_id` on GETs and get **403** on cross-space mutations; unauthenticated requests get **401**, wrong passwords **401**, viewer mutations **403**. The SPA shows a login/signup gate, a user badge with sign-out, and hides mutation controls for viewers. A demo owner (`owner`, password from `DEMO_PASSWORD`, default `renewal-demo-2026`) is seeded on first run. Tests: `backend/.venv/bin/python backend/test_auth.py` (12 tests: hashing, 401 paths, tampered cookies, all three roles, space isolation, duplicate/short-input rejection).
+
+## Analytics
+`backend/analytics.py` is a pure module computing four views, served as one payload via `GET /api/analytics/overview` (space-scoped like every data route):
+
+- **Lapse risk** — 0–100 score per unfinished obligation: urgency (overdue +65, ≤7d +40, ≤30d +28, ≤60d +14), status (blocked +20, deferred +10), missing required evidence +15, capped at 100; bands critical ≥75 / high ≥50 / medium ≥25 / low.
+- **Density calendar** — deadline counts per month for the next 12 calendar months, projected through the recurrence engine.
+- **Cost forecast** — recurring `cost_cents` summed per month over the same 12 months (monthly ≈12 hits, quarterly 4, annual 1, weekly ~50); only active/blocked/deferred obligations count, malformed rules are skipped.
+- **Completion** — completion rate (`completed / total`) plus stall age per unfinished obligation (days since the last logged event, falling back to creation date).
+
+The dashboard Analytics card shows stat tiles, a sortable risk list with score bars, a 6-across density grid (3-across on mobile), and CSS-bar forecast columns. Tests: `backend/.venv/bin/python backend/test_analytics.py` (21 tests: per-cadence forecast totals, density counts, risk bands, completion/stall math, API shape + space isolation).

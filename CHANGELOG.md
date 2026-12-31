@@ -19,3 +19,4 @@
 - run #53: Auth, hashed passwords, roles, env secrets
 - run #54: Auth, hashed passwords, roles, env secrets
 - run #55: CSV import + ICS/CSV export — column-mapping import with per-row validation errors (50-row/3-bad acceptance case: 47 in, 3 reported), preview endpoint, ICS all-day VEVENT export (correct DTSTART/DTEND), CSV report export honoring space scope; UI import/export panel; 8 tests (108 total). Fixed: `io.py` shadowed stdlib `io` (renamed `importer.py`); ICS description date precedence bug.
+- run #61: Analytics — lapse-risk score per obligation (urgency + status + missing evidence, 0–100, four bands), 12-month deadline density calendar, 12-month cost forecast summed per cadence (monthly/quarterly/annual/weekly), completion rate + stall age from the event log; `GET /api/analytics/overview` space-scoped; dashboard Analytics card (stat tiles, sortable risk list, density grid, forecast bars); 21 tests (129 total).

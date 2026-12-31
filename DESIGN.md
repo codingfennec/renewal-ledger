@@ -48,3 +48,6 @@ The timeline is the primary workspace: urgency-grouped sections (overdue first) 
 
 ## Import & export panel
 The CSV import panel reuses existing tokens: hairline-bordered mapping grid (auto-fit columns, 44px selects), ghost button for the file picker, ledger-green result badges (import count) vs overdue red (rejected count), and a compact `table.ledger` for per-row errors. Export downloads sit in one wrapping row with a horizon select — no new colors, no new type sizes.
+
+## Analytics
+Analytics reuses the escalation palette as a semantic scale: lapse-risk bands map to tier colours (low → `--tier-60`, medium → `--tier-30`, high → `--tier-7`, critical → `--overdue`) on 4px left borders and outlined badges. The density calendar is a 6-across grid of ledger-tinted cells whose fill opacity scales with deadline count (white ink above 55% fill); the cost forecast is CSS bars in `--ledger` with tabular month labels — no chart library, no new colors. Stat tiles reuse `.stat` with a small soft note line.

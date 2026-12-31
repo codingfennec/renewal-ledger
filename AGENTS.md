@@ -30,7 +30,10 @@
 | `backend/migration_test.py` | up/down/re-migrate preservation test |
 | `backend/importer.py` | CSV import (`/api/import/preview`, `/api/import/obligations`: column mapping + per-row errors) + ICS/CSV export (`/api/export/ics`, `/api/export/csv`); named `importer` to avoid shadowing stdlib `io` |
 | `backend/test_import_export.py` | 8 tests: 50-row/3-bad import, mapping override, viewer 403, ICS DTSTART/DTEND, horizon, CSV scope |
+| `backend/analytics.py` | Pure analytics: lapse-risk scoring, 12-month density, per-cadence cost forecast, completion rate + stall age |
+| `backend/test_analytics.py` | 21 tests: forecast totals per cadence, density counts, risk bands, completion/stall, API shape + space isolation |
 | `frontend/src/App.jsx` | Dashboard shell: auth gate wrapper, health panel, ladder + notice sections, recurrence preview |
+| `frontend/src/Analytics.jsx` | Analytics card: stat tiles, sortable lapse-risk list with score bars, density grid, forecast bars |
 | `frontend/src/AuthGate.jsx` | Login/signup gate, session bootstrap (/api/auth/me), user badge + sign-out |
 | `frontend/src/NoticeBoard.jsx` | Escalation ladder rungs |
 | `frontend/src/Timeline.jsx` | Urgency-grouped timeline: create form, inline edit (due/lead/status) |
