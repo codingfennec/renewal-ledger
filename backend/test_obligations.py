@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from fastapi.testclient import TestClient
 
+from testutil import sign_in_owner
+
 
 class ObligationCRUD(unittest.TestCase):
     @classmethod
@@ -20,6 +22,7 @@ class ObligationCRUD(unittest.TestCase):
         import main
         cls.client = TestClient(main.app)
         cls.client.__enter__()
+        sign_in_owner(cls.client)
         cls.today = date.today()
 
     @classmethod

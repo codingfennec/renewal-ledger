@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from auth import check_space, current_user, require_write
 from notices import BASIS_OPTIONS, evaluate
 from recurrence import RecurrenceError, next_occurrence
 from evidence import enforce_evidence_gate
@@ -139,9 +140,11 @@ def _validate_status_change(existing: dict, data: dict, body) -> None:
 
 
 @router.post("", status_code=201)
-def create_obligation(body: ObligationIn):
+def create_obligation(body: ObligationIn, user: dict = Depends(current_user)):
     from main import app  # resolved lazily; router is mounted on the same app
     conn = app.state.conn
+    require_write(user)
+    check_space(user, body.space_id)
     if conn.execute("SELECT 1 FROM spaces WHERE id = ?", (body.space_id,)).fetchone() is None:
         raise HTTPException(status_code=422, detail=f"space {body.space_id} does not exist")
     if body.status not in ("draft", "active"):
@@ -160,18 +163,22 @@ def create_obligation(body: ObligationIn):
     )
     conn.commit()
     obligation_id = cur.lastrowid
-    _log(conn, obligation_id, "created", None, data["status"], reason="Created via API")
+    _log(conn, obligation_id, "created", None, data["status"],
+         actor=user["username"], reason="Created via API")
     row = conn.execute("SELECT * FROM obligations WHERE id = ?", (obligation_id,)).fetchone()
     return _enrich(conn, row)
 
 
 @router.patch("/{obligation_id}")
-def patch_obligation(obligation_id: int, body: ObligationPatch):
+def patch_obligation(obligation_id: int, body: ObligationPatch,
+                     user: dict = Depends(current_user)):
     from main import app
     conn = app.state.conn
+    require_write(user)
     row = conn.execute("SELECT * FROM obligations WHERE id = ?", (obligation_id,)).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="Obligation not found")
+    check_space(user, row["space_id"])
     existing = dict(row)
     data = _validate_fields(body.model_dump(exclude_none=True), existing)
     if body.superseded_by_id is not None:
@@ -186,10 +193,10 @@ def patch_obligation(obligation_id: int, body: ObligationPatch):
     if "status" in data and data["status"] != existing["status"]:
         action = "superseded" if data["status"] == "superseded" else "status_changed"
         _log(conn, obligation_id, action, existing["status"], data["status"],
-             actor=str(body.actor).strip() or "api", reason=str(body.reason).strip())
+             actor=user["username"], reason=str(body.reason).strip())
     else:
         _log(conn, obligation_id, "updated", existing["status"], existing["status"],
-             actor=str(body.actor).strip() or "api",
+             actor=user["username"],
              reason=str(body.reason).strip() or "Updated via API")
     row = conn.execute("SELECT * FROM obligations WHERE id = ?", (obligation_id,)).fetchone()
     return _enrich(conn, row)

@@ -18,7 +18,9 @@ def main() -> int:
     try:
         # 1. Fresh DB: apply all migrations.
         applied = migrate(conn)
-        assert applied == ["001_init.up.sql", "002_domain.up.sql", "003_notice_windows.up.sql"], applied
+        assert applied == [
+            "001_init.up.sql", "002_domain.up.sql", "003_notice_windows.up.sql", "004_auth.up.sql",
+        ], applied
 
         # Seed fixtures landed.
         parties = conn.execute("SELECT COUNT(*) FROM parties").fetchone()[0]
@@ -42,7 +44,12 @@ def main() -> int:
         conn.commit()
         before = conn.execute("SELECT COUNT(*) FROM obligations").fetchone()[0]
 
-        # 3. Roll back 003 then 002 cleanly.
+        # 3. Roll back 004, 003 then 002 cleanly.
+        rolled = rollback(conn)
+        assert rolled == ["004_auth.down.sql"], rolled
+        assert "users" not in {
+            r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
         rolled = rollback(conn)
         assert rolled == ["003_notice_windows.down.sql"], rolled
         assert "notice_basis" not in {r[1] for r in conn.execute("PRAGMA table_info(obligations)")}
@@ -60,9 +67,11 @@ def main() -> int:
         after_rollback = conn.execute("SELECT COUNT(*) FROM obligations").fetchone()[0]
         assert after_rollback == before, (after_rollback, before)
 
-        # 4. Re-migrate: 002 + 003 reapplied, rows preserved.
+        # 4. Re-migrate: 002 + 003 + 004 reapplied, rows preserved.
         applied = migrate(conn)
-        assert applied == ["002_domain.up.sql", "003_notice_windows.up.sql"], applied
+        assert applied == [
+            "002_domain.up.sql", "003_notice_windows.up.sql", "004_auth.up.sql",
+        ], applied
         after = conn.execute("SELECT COUNT(*) FROM obligations").fetchone()[0]
         assert after == before, (after, before)
         row = conn.execute(
@@ -71,6 +80,7 @@ def main() -> int:
         assert row["title"] == "Water tank cleaning", dict(row)
 
         # 5. Roll back everything.
+        assert rollback(conn) == ["004_auth.down.sql"]
         assert rollback(conn) == ["003_notice_windows.down.sql"]
         assert rollback(conn) == ["002_domain.down.sql"]
         assert rollback(conn) == ["001_init.down.sql"]

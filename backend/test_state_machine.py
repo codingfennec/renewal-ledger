@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from fastapi.testclient import TestClient
 
+from testutil import sign_in_owner
+
 from state import LEGAL_TRANSITIONS, is_legal, next_statuses, transition_error
 
 TODAY = date.today()
@@ -29,6 +31,7 @@ class StateMachine(unittest.TestCase):
         import main
         cls.client = TestClient(main.app)
         cls.client.__enter__()
+        sign_in_owner(cls.client)
 
     @classmethod
     def tearDownClass(cls):
@@ -93,7 +96,7 @@ class StateMachine(unittest.TestCase):
                 last = events[-1]
                 self.assertEqual(last["from_status"], from_status)
                 self.assertEqual(last["to_status"], to_status)
-                self.assertEqual(last["actor"], "yasmine")
+                self.assertEqual(last["actor"], "owner")  # authenticated identity, not body.actor
                 self.assertEqual(last["reason"], f"Moving to {to_status}")
                 self.assertTrue(last["created_at"], "event must carry a timestamp")
 

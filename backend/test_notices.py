@@ -6,6 +6,8 @@ from datetime import date
 
 from fastapi.testclient import TestClient
 
+from testutil import sign_in_owner
+
 from notices import (
     TIERS,
     NoticeError,
@@ -175,6 +177,7 @@ class ApiNoticeFields(unittest.TestCase):
 
         cls.client = TestClient(main.app)
         cls.client.__enter__()
+        sign_in_owner(cls.client)
 
     @classmethod
     def tearDownClass(cls):

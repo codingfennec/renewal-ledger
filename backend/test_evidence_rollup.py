@@ -16,6 +16,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from fastapi.testclient import TestClient
 
+from testutil import sign_in_owner
+
 
 class EvidenceAndRollup(unittest.TestCase):
     @classmethod
@@ -27,6 +29,7 @@ class EvidenceAndRollup(unittest.TestCase):
         import main
         cls.client = TestClient(main.app)
         cls.client.__enter__()
+        sign_in_owner(cls.client)
         cls.today = date.today()
 
     @classmethod

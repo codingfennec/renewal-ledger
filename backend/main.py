@@ -3,10 +3,17 @@ import os
 from contextlib import asynccontextmanager
 from datetime import date
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from auth import (
+    check_space,
+    current_user,
+    require_write,
+    router as auth_router,
+    scope_space,
+)
 from crud import router as crud_router
 from db import connect, migrate, rollback
 from evidence import router as evidence_router
@@ -28,7 +35,8 @@ async def lifespan(app: FastAPI):
     conn.close()
 
 
-app = FastAPI(title="Renewal Ledger API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Renewal Ledger API", version="0.2.0", lifespan=lifespan)
+app.include_router(auth_router)
 app.include_router(crud_router)
 app.include_router(evidence_router)
 app.add_middleware(
@@ -58,8 +66,12 @@ def health():
 
 
 @app.get("/api/spaces")
-def list_spaces():
-    rows = app.state.conn.execute("SELECT * FROM spaces ORDER BY id").fetchall()
+def list_spaces(user: dict = Depends(current_user)):
+    conn = app.state.conn
+    if user["role"] == "owner":
+        rows = conn.execute("SELECT * FROM spaces ORDER BY id").fetchall()
+    else:
+        rows = conn.execute("SELECT * FROM spaces WHERE id = ?", (user["space_id"],)).fetchall()
     return [dict(r) for r in rows]
 
 
@@ -70,7 +82,7 @@ class RecurrenceRequest(BaseModel):
 
 
 @app.post("/api/recurrence/next")
-def recurrence_next(req: RecurrenceRequest):
+def recurrence_next(req: RecurrenceRequest, user: dict = Depends(current_user)):
     try:
         start = date.fromisoformat(req.from_date)
     except ValueError:
@@ -99,13 +111,14 @@ def _with_notice(row: dict, holidays: set, today: date) -> dict:
 
 
 @app.get("/api/obligations")
-def list_obligations(space_id: int | None = None):
+def list_obligations(space_id: int | None = None, user: dict = Depends(current_user)):
     conn = app.state.conn
     holidays = _holiday_set(conn)
     today = date.today()
-    if space_id is not None:
+    scope = scope_space(user, space_id)
+    if scope is not None:
         rows = conn.execute(
-            "SELECT * FROM obligations WHERE space_id = ? ORDER BY due_date", (space_id,)
+            "SELECT * FROM obligations WHERE space_id = ? ORDER BY due_date", (scope,)
         ).fetchall()
     else:
         rows = conn.execute("SELECT * FROM obligations ORDER BY due_date").fetchall()
@@ -113,27 +126,39 @@ def list_obligations(space_id: int | None = None):
 
 
 @app.get("/api/parties")
-def list_parties(space_id: int | None = None):
+def list_parties(space_id: int | None = None, user: dict = Depends(current_user)):
     conn = app.state.conn
-    if space_id is not None:
-        rows = conn.execute("SELECT * FROM parties WHERE space_id = ? ORDER BY name", (space_id,)).fetchall()
+    scope = scope_space(user, space_id)
+    if scope is not None:
+        rows = conn.execute("SELECT * FROM parties WHERE space_id = ? ORDER BY name", (scope,)).fetchall()
     else:
         rows = conn.execute("SELECT * FROM parties ORDER BY name").fetchall()
     return [dict(r) for r in rows]
 
 
 @app.get("/api/contracts")
-def list_contracts(space_id: int | None = None):
+def list_contracts(space_id: int | None = None, user: dict = Depends(current_user)):
     conn = app.state.conn
-    if space_id is not None:
-        rows = conn.execute("SELECT * FROM contracts WHERE space_id = ? ORDER BY id", (space_id,)).fetchall()
+    scope = scope_space(user, space_id)
+    if scope is not None:
+        rows = conn.execute("SELECT * FROM contracts WHERE space_id = ? ORDER BY id", (scope,)).fetchall()
     else:
         rows = conn.execute("SELECT * FROM contracts ORDER BY id").fetchall()
     return enrich_contracts(conn, rows)
 
 
+def _obligation_in_space(conn, obligation_id: int, user: dict) -> dict:
+    """Fetch one obligation, enforcing per-space isolation."""
+    row = conn.execute("SELECT * FROM obligations WHERE id = ?", (obligation_id,)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Obligation not found")
+    check_space(user, row["space_id"])
+    return dict(row)
+
+
 @app.get("/api/obligations/{obligation_id}/events")
-def list_events(obligation_id: int):
+def list_events(obligation_id: int, user: dict = Depends(current_user)):
+    _obligation_in_space(app.state.conn, obligation_id, user)
     rows = app.state.conn.execute(
         "SELECT * FROM obligation_events WHERE obligation_id = ? ORDER BY id", (obligation_id,)
     ).fetchall()
@@ -141,7 +166,8 @@ def list_events(obligation_id: int):
 
 
 @app.get("/api/obligations/{obligation_id}/evidence")
-def list_evidence(obligation_id: int):
+def list_evidence(obligation_id: int, user: dict = Depends(current_user)):
+    _obligation_in_space(app.state.conn, obligation_id, user)
     rows = app.state.conn.execute(
         "SELECT * FROM evidence WHERE obligation_id = ? ORDER BY id", (obligation_id,)
     ).fetchall()
@@ -149,31 +175,28 @@ def list_evidence(obligation_id: int):
 
 
 @app.get("/api/obligations/{obligation_id}")
-def get_obligation(obligation_id: int):
-    row = app.state.conn.execute(
-        "SELECT * FROM obligations WHERE id = ?", (obligation_id,)
-    ).fetchone()
-    if row is None:
-        raise HTTPException(status_code=404, detail="Obligation not found")
+def get_obligation(obligation_id: int, user: dict = Depends(current_user)):
+    row = _obligation_in_space(app.state.conn, obligation_id, user)
     return _with_notice(row, _holiday_set(app.state.conn), date.today())
 
 
 @app.get("/api/holidays")
-def list_holidays():
+def list_holidays(user: dict = Depends(current_user)):
     rows = app.state.conn.execute("SELECT * FROM holidays ORDER BY day").fetchall()
     return [dict(r) for r in rows]
 
 
 @app.get("/api/notice/ladder")
-def notice_ladder(space_id: int | None = None):
+def notice_ladder(space_id: int | None = None, user: dict = Depends(current_user)):
     """Escalation ladder summary: how many obligations sit in each tier."""
     conn = app.state.conn
     holidays = _holiday_set(conn)
     today = date.today()
+    scope = scope_space(user, space_id)
     rows = conn.execute("SELECT * FROM obligations").fetchall()
     counts = {t["key"]: 0 for t in TIERS}
     for r in rows:
-        if space_id is not None and r["space_id"] != space_id:
+        if scope is not None and r["space_id"] != scope:
             continue
         counts[_with_notice(r, holidays, today)["tier"]] += 1
     return {
@@ -186,7 +209,9 @@ def notice_ladder(space_id: int | None = None):
 
 
 @app.post("/api/admin/migrate", status_code=200)
-def run_migration():
+def run_migration(user: dict = Depends(current_user)):
+    if user["role"] != "owner":
+        raise HTTPException(status_code=403, detail="only owners can run migrations")
     conn = connect(DB_PATH)
     try:
         return {"applied": migrate(conn)}
@@ -195,7 +220,9 @@ def run_migration():
 
 
 @app.post("/api/admin/rollback", status_code=200)
-def run_rollback():
+def run_rollback(user: dict = Depends(current_user)):
+    if user["role"] != "owner":
+        raise HTTPException(status_code=403, detail="only owners can roll back migrations")
     conn = connect(DB_PATH)
     try:
         return {"rolled_back": rollback(conn)}

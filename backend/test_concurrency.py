@@ -11,6 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from fastapi.testclient import TestClient
 
+from testutil import sign_in_owner
+
 
 class ConcurrentRequests(unittest.TestCase):
     def setUp(self):
@@ -26,6 +28,7 @@ class ConcurrentRequests(unittest.TestCase):
         importlib.reload(main)
         self.ctx = TestClient(main.app)
         self.client = self.ctx.__enter__()
+        sign_in_owner(self.client)
 
     def tearDown(self):
         self.ctx.__exit__(None, None, None)
