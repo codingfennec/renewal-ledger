@@ -1,0 +1,16 @@
+@media (max-width: 480px) {
+  .btn, .btn.small { min-height: 44px; }
+  .evidence-add select, .evidence-add input { min-height: 44px; }
+  select,
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  input[type="email"] { min-height: 44px; }
+  .field.checkbox { min-height: 44px; }
+  .field.checkbox input[type="checkbox"] { width: 44px; height: 44px; }
+  .field.checkbox input[type="checkbox"]::before { width: 20px; height: 20px; }
+  .analytics > * { min-width: 0; }
+  .event-log summary { min-height: 44px; }
+  .quick-more { min-height: 44px; }
+}

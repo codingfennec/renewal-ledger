@@ -1,0 +1,16 @@
+/* Renewal Ledger design tokens — see DESIGN.md */
+:root {
+  --paper: #f6f3ec;
+  --surface: #ffffff;
+  --ink: #1e2a26;
+  --ink-soft: #5c6b64;
+  --ledger: #1f6f54;
+  --ledger-soft: #e3efe9;
+  --tier-60: #2e7d46;
+  --tier-30: #b08a00;
+  --tier-7: #c25e00;
+  --overdue: #b3261e;
+  --line: #ddd6c8;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}

@@ -44,7 +44,10 @@ Dark surfaces are avoided; the ledger metaphor is light paper with confident gre
 Tier colours are semantic, not decorative: `--tier-60` (green, planned), `--tier-30` (amber, approaching), `--tier-7` (orange, act now), `--overdue` (red). Ladder rungs and notice cards use a 4px left border in the tier colour plus a matching outlined badge; counts use tabular figures at display size.
 
 ## Obligation timeline
-The timeline is the primary workspace: urgency-grouped sections (overdue first) with a colored left rail per tier, a dashed ledger-green create form card on top, and per-card inline editors. Buttons stay ≥44px on mobile; tier headings pair Fraunces with a pill count.
+The timeline is the primary workspace: urgency-grouped sections (overdue first) with a colored left rail per tier, and per-card inline editors. Buttons stay ≥44px on mobile; tier headings pair Fraunces with a pill count.
+
+## Quick capture
+Capture is a two-tap flow, not a form marathon: a ledger-green "+ Quick capture" button opens a compact dashed panel with a pre-focused title field and a due date (default +30 days); "Add to ledger" saves with defaults — annual recurrence, 30-day calendar lead, no evidence flag. "More options" expands the full ObligationForm (space, cost, owner, notice basis, evidence) as a sibling card, never nested inside the quick panel. Same tokens throughout: dashed `--line` border, `--ledger-soft` fill, 8px radius, 44px controls on mobile.
 
 ## Import & export panel
 The CSV import panel reuses existing tokens: hairline-bordered mapping grid (auto-fit columns, 44px selects), ghost button for the file picker, ledger-green result badges (import count) vs overdue red (rejected count), and a compact `table.ledger` for per-row errors. Export downloads sit in one wrapping row with a horizon select — no new colors, no new type sizes.

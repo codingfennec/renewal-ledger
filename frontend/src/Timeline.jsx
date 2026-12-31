@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import EventLog from "./EventLog";
+import QuickCapture from "./QuickCapture";
 
 const TIER_ORDER = ["overdue", "T-7", "T-30", "T-60", "scheduled"];
 const TIER_LABELS = {
@@ -16,14 +17,6 @@ const TIER_TONE = {
   "T-60": "tier-60",
   scheduled: "tier-scheduled",
 };
-
-const RULE_PRESETS = [
-  { value: "monthly", label: "Monthly" },
-  { value: "quarterly", label: "Quarterly" },
-  { value: "annual", label: "Annual" },
-  { value: "month-end:monthly", label: "Month-end" },
-  { value: "monthly:3rd:monday", label: "3rd Monday" },
-];
 
 function formatDate(iso) {
   if (!iso) return "—";
@@ -53,102 +46,6 @@ function useObligations() {
   }, []);
   useEffect(refresh, [refresh]);
   return { ...state, refresh };
-}
-
-function ObligationForm({ spaces, onCreated, userSpaceId }) {
-  const [form, setForm] = useState({
-    space_id: userSpaceId ?? 1,
-    title: "",
-    kind: "other",
-    owner: "",
-    cost_cents: 0,
-    recurrence: "annual",
-    lead_days: 30,
-    notice_basis: "calendar",
-    evidence_required: false,
-    due_date: "",
-  });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
-
-  async function submit(e) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/obligations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, cost_cents: Number(form.cost_cents) || 0, lead_days: Number(form.lead_days) || 0 }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-      onCreated(data);
-      setForm((f) => ({ ...f, title: "", due_date: "" }));
-    } catch (err) {
-      setError(String(err.message || err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form className="obl-form" onSubmit={submit}>
-      <label className="field">
-        <span>Space</span>
-        <select value={form.space_id} onChange={(e) => set("space_id", Number(e.target.value))}>
-          {(userSpaceId ? spaces.filter((s) => s.id === userSpaceId) : spaces).map((s) => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
-      </label>
-      <label className="field wide">
-        <span>Title</span>
-        <input required value={form.title} onChange={(e) => set("title", e.target.value)}
-          placeholder="e.g. Car insurance renewal" />
-      </label>
-      <label className="field">
-        <span>Due date</span>
-        <input required type="date" value={form.due_date} onChange={(e) => set("due_date", e.target.value)} />
-      </label>
-      <label className="field">
-        <span>Recurrence</span>
-        <select value={form.recurrence} onChange={(e) => set("recurrence", e.target.value)}>
-          {RULE_PRESETS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-        </select>
-      </label>
-      <label className="field">
-        <span>Lead time (days)</span>
-        <input type="number" min="0" value={form.lead_days} onChange={(e) => set("lead_days", e.target.value)} />
-      </label>
-      <label className="field">
-        <span>Notice basis</span>
-        <select value={form.notice_basis} onChange={(e) => set("notice_basis", e.target.value)}>
-          <option value="calendar">Calendar days</option>
-          <option value="business">Business days</option>
-        </select>
-      </label>
-      <label className="field">
-        <span>Cost (cents)</span>
-        <input type="number" min="0" value={form.cost_cents} onChange={(e) => set("cost_cents", e.target.value)} />
-      </label>
-      <label className="field">
-        <span>Owner</span>
-        <input value={form.owner} onChange={(e) => set("owner", e.target.value)} placeholder="Who is on it" />
-      </label>
-      <label className="field checkbox">
-        <input type="checkbox" checked={form.evidence_required}
-          onChange={(e) => set("evidence_required", e.target.checked)} />
-        <span>Evidence required to close</span>
-      </label>
-      <button type="submit" className="btn" disabled={busy}>
-        {busy ? "Saving…" : "Add obligation"}
-      </button>
-      {error && <div className="error-box form-error">{error}</div>}
-    </form>
-  );
 }
 
 const STATUS_LABELS = {
@@ -347,7 +244,7 @@ export default function Timeline({ canWrite = true, userSpaceId = null }) {
   return (
     <div className="timeline">
       {canWrite && (
-        <ObligationForm spaces={spaces} onCreated={refresh} userSpaceId={userSpaceId} />
+        <QuickCapture spaces={spaces} onCreated={refresh} userSpaceId={userSpaceId} />
       )}
       {TIER_ORDER.filter((t) => groups.get(t).length).map((tier) => (
         <section key={tier} className={`tier-group ${TIER_TONE[tier]}`}>

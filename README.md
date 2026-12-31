@@ -41,7 +41,7 @@ API: `GET /api/obligations` returns `notice_date`, `tier`, `tier_label`, `tier_a
 ## Obligation CRUD & timeline
 `POST /api/obligations` creates an obligation (space must exist; recurrence rule is parsed and validated against the engine; `lead_days`, `notice_basis`, and `status` are checked) and appends a `created` row to the append-only `obligation_events` log. `PATCH /api/obligations/{id}` updates any subset of fields and logs `updated` / `status_changed` transitions. Both responses include the computed `notice_date`, tier, and days-to-due enrichment, so the timeline shows correct dates immediately.
 
-The dashboard timeline groups obligations by urgency tier (overdue → T-7 → T-30 → T-60 → scheduled). Each card shows due date, notice deadline, lead policy, and cost; an inline editor adjusts due date, lead time, and status, and a create form adds new obligations with a recurrence rule and lead time. Tests: `backend/.venv/bin/python backend/test_obligations.py` (6 integration tests).
+The dashboard timeline groups obligations by urgency tier (overdue → T-7 → T-30 → T-60 → scheduled). Each card shows due date, notice deadline, lead policy, and cost; an inline editor adjusts due date, lead time, and status. New obligations start from a **quick-capture** panel — one tap opens it, the title field is pre-focused, and "Add to ledger" saves with sensible defaults (annual recurrence, 30-day calendar lead): capture completes in two taps. "More options" expands the full form (space, cost, owner, evidence flag, notice basis) for deliberate entry. Tests: `backend/.venv/bin/python backend/test_obligations.py` (6 integration tests).
 
 ## CSV import & ICS/CSV export
 `backend/importer.py` (named to avoid shadowing the stdlib `io` module) handles bulk data movement:

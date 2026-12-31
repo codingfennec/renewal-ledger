@@ -36,10 +36,11 @@
 | `frontend/src/Analytics.jsx` | Analytics card: stat tiles, sortable lapse-risk list with score bars, density grid, forecast bars |
 | `frontend/src/AuthGate.jsx` | Login/signup gate, session bootstrap (/api/auth/me), user badge + sign-out |
 | `frontend/src/NoticeBoard.jsx` | Escalation ladder rungs |
-| `frontend/src/Timeline.jsx` | Urgency-grouped timeline: create form, inline edit (due/lead/status) |
+| `frontend/src/Timeline.jsx` | Urgency-grouped timeline: cards, inline edit (due/lead/status), evidence + audit panels |
+| `frontend/src/QuickCapture.jsx` | Two-tap capture panel (title + due date, sensible defaults) + full ObligationForm behind "More options" |
 | `frontend/src/EventLog.jsx` | Collapsible per-obligation audit trail (append-only events) |
 | `frontend/src/ImportExport.jsx` | CSV import (file → preview → mapping grid → per-row error table) + ICS/CSV export downloads |
-| `frontend/src/styles.css` | Design tokens & layout |
+| `frontend/src/styles.css` | Style entry — `@import`s partials in cascade order: `styles/tokens.css` (palette/type), `styles/base.css` (shell, cards, controls, focus rings), `styles/timeline.css` (ladder, notices, timeline, quick capture, evidence, audit), `styles/panels.css` (auth, import/export, analytics), `styles/mobile.css` (44px touch overrides) |
 | `smoke_test.py` | Boots both servers, asserts health JSON + SPA + proxy |
 
 ## Conventions
