@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { NoticeBoard, NoticeLadder } from "./NoticeBoard.jsx";
+import { NoticeLadder } from "./NoticeBoard.jsx";
+import Timeline from "./Timeline.jsx";
 
 function HealthPanel() {
   const [state, setState] = useState({ loading: true });
@@ -137,12 +138,12 @@ export default function App() {
           <NoticeLadder />
         </section>
         <section className="card" style={{ marginTop: 16 }}>
-          <h2 className="card-title">Notice windows</h2>
-          <p className="muted card-note">
-            Each obligation shows its due date, the notice deadline derived from its
-            lead time, and the tier it is currently in.
+          <h2 className="card-title">Obligation timeline</h2>
+          <p className="card-note">
+            Every obligation grouped by urgency tier, with its computed due date and
+            notice deadline. Add or edit an obligation and the timeline refreshes.
           </p>
-          <NoticeBoard />
+          <Timeline />
         </section>
         <section className="card" style={{ marginTop: 16 }}>
           <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: 20 }}>

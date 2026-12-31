@@ -346,3 +346,98 @@ table.ledger td {
   .notice-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .badge { min-height: 28px; display: inline-flex; align-items: center; }
 }
+
+/* Obligation timeline */
+.timeline { display: grid; gap: 18px; margin-top: 14px; }
+
+.obligation-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--ledger-soft);
+}
+
+.obligation-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.obligation-form .field.grow { flex: 2 1 220px; }
+
+.obligation-form .field span { font-size: 13px; color: var(--ink-soft); }
+
+.obligation-form .field.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.obligation-form .field.check input { width: 20px; height: 20px; }
+
+.obligation-form select,
+.obligation-form input,
+.row-edit select,
+.row-edit input {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  width: 100%;
+}
+
+.obligation-form .btn,
+.row-edit .btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--ledger);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.obligation-form .btn:hover, .row-edit .btn:hover { background: #175a43; }
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ledger);
+  border: 1px solid var(--ledger);
+}
+
+.btn.ghost:hover { background: var(--ledger-soft); }
+
+.form-error { flex-basis: 100%; margin: 0; }
+
+.timeline-group { display: grid; gap: 8px; }
+
+.timeline-group-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  padding-left: 10px;
+  border-left: 4px solid var(--line);
+}
+
+.timeline-group.tier-overdue .timeline-group-title { border-left-color: var(--overdue); color: var(--overdue); }
+.timeline-group.tier-7 .timeline-group-title { border-left-color: var(--tier-7); color: var(--tier-7); }
+.timeline-group.tier-30 .timeline-group-title { border-left-color: var(--tier-30); color: var(--tier-30); }
+.timeline-group.tier-60 .timeline-group-title { border-left-color: var(--tier-60); color: var(--tier-60); }
+.timeline-group.tier-scheduled .timeline-group-title { border-left-color: var(--ledger); color: var(--ledger); }
+
+.row-edit { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 10px; }
+.row-edit .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 140px; min-width: 0; }
+.row-edit .field span { font-size: 13px; color: var(--ink-soft); }
+.row-edit-actions { display: flex; gap: 8px; flex-basis: 100%; }
+.row-edit-btn { margin-top: 10px; }

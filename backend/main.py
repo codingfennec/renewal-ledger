@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from crud import router as crud_router
 from db import connect, migrate, rollback
 from notices import TIERS, evaluate
 from recurrence import RecurrenceError, upcoming
@@ -26,6 +27,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Renewal Ledger API", version="0.1.0", lifespan=lifespan)
+app.include_router(crud_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
