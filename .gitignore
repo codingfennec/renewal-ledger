@@ -3,3 +3,4 @@ dist/
 .venv/
 *.db
 __pycache__/
+smoke.log
