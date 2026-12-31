@@ -575,7 +575,36 @@ table.ledger td {
 .evidence-add select, .evidence-add input { min-height: 40px; min-width: 0; flex: 1 1 120px; }
 
 .field.checkbox { flex-direction: row; align-items: center; gap: 8px; }
-.field.checkbox input { width: 20px; height: 20px; min-height: 20px; accent-color: var(--ledger); }
+
+/* Custom checkbox: consistent with other inputs, larger hit area on mobile */
+.field.checkbox input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  accent-color: var(--ledger);
+}
+.field.checkbox input[type="checkbox"]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: transparent;
+}
+.field.checkbox input[type="checkbox"]:hover { border-color: var(--ledger); }
+.field.checkbox input[type="checkbox"]:checked {
+  border-color: var(--ledger);
+  background: var(--ledger-soft);
+}
+.field.checkbox input[type="checkbox"]:checked::before { background: var(--ledger); }
 
 /* Audit trail (append-only event log) */
 .event-log { margin-top: 8px; }
@@ -969,5 +998,7 @@ summary:focus-visible {
   input[type="date"],
   input[type="email"] { min-height: 44px; }
   .field.checkbox { min-height: 44px; }
+  .field.checkbox input[type="checkbox"] { width: 44px; height: 44px; }
+  .field.checkbox input[type="checkbox"]::before { width: 20px; height: 20px; }
   .analytics > * { min-width: 0; }
 }
